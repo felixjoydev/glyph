@@ -33,5 +33,18 @@ export type {
   OutlineTreatment,
 } from './core/palette'
 
+// Geometry & compositing (U4)
+export { composeGlyph } from './core/compose'
+export type { GlyphScene, SceneMark, SceneEyes, ComposeOptions } from './core/compose'
+export {
+  CANONICAL_SIZE,
+  SAFE_RADIUS,
+  CONTENT_RADIUS,
+  GOO_HEADROOM,
+  shapeClip,
+  safeZone,
+} from './core/geometry'
+export { LETTERFORM_KEYS } from './assets/letterforms'
+
 /** Package identity, surfaced for debugging and version pinning. */
 export const GLYPH_PACKAGE_NAME = 'glyph'
