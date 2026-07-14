@@ -1,28 +1,34 @@
 'use client'
 
 /**
- * `<AnimatedGlyph>` (U8) — the opt-in animated avatar.
+ * `<AnimatedGlyph>` (U8 + U9) — the opt-in animated avatar.
  *
- * Resolves its effective motion by precedence (reduced-motion > per-instance
- * mode > solo/list context > provider default). When that resolves to `static`
- * — including under `prefers-reduced-motion` and on a runtime flip — it renders
- * the exact static `<Glyph>` (the canonical frame, byte-identical to the CLI):
- * a bypass, not a frozen animation (AE5). Otherwise it builds the animated SVG
- * tree from the SAME scene pieces the static path uses, adding CSS-driven blink
- * + living-gradient drift (no per-frame JS). The goo letter-morph and eye-swap
- * layer on in U9.
+ * Resolves effective motion by precedence (reduced-motion > per-instance mode >
+ * solo/list context > provider default). When that resolves to `static` — incl.
+ * `prefers-reduced-motion` and a runtime flip — it renders the exact static
+ * `<Glyph>` (canonical frame, byte-identical, filter-free): a bypass, not a
+ * frozen animation (AE5). Otherwise it builds the animated SVG tree from the
+ * SAME scene pieces the static path uses, adding CSS-only blink + living-gradient
+ * drift.
+ *
+ * Live-typing transitions (F2/AE4): when the first initial changes, the outgoing
+ * and incoming glyphs cross-fade inside one goo (metaball) filter — the letter
+ * goo-morph. When only the eye variant changes (same initial), the eyes do a
+ * blink-masked swap. Rapid input cancels the in-flight transition and restarts.
  */
 
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { deriveGlyph } from '../core/seed'
 import { composeGlyph } from '../core/compose'
 import { buildGlyphSvgPieces } from '../core/render'
 import { renderEyeShape } from '../assets/eyes'
 import { CANONICAL_SIZE } from '../core/geometry'
+import type { GlyphDescriptor, Shape } from '../core/types'
 import { Glyph, type GlyphProps } from './Glyph'
 import { useGlyphDefaults, type GlyphMode } from './GlyphProvider'
 import { useGlyphMotion, type GlyphContextMode } from './useGlyphMotion'
 import { GLYPH_CLASS, GLYPH_MOTION_CSS } from './motion-css'
+import { buildGooFilter, gooFilterId, GOO_MORPH_MS, GOO_SWAP_MS } from './goo'
 
 /** Props for {@link AnimatedGlyph}. */
 export interface AnimatedGlyphProps extends GlyphProps {
@@ -32,13 +38,50 @@ export interface AnimatedGlyphProps extends GlyphProps {
   readonly context?: GlyphContextMode
 }
 
-/** An opt-in animated Glyph avatar with reduced-motion + mode resolution. */
+/** An in-flight transition triggered by a seed change. */
+interface Transition {
+  readonly kind: 'morph' | 'swap'
+  readonly id: number
+  readonly from: GlyphDescriptor
+}
+
+/** An opt-in animated Glyph avatar with reduced-motion + live-typing transitions. */
 export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
   const { mode, context, seed, shape, size, label, background, mappingVersion, idPrefix, className, style } = props
   const defaults = useGlyphDefaults()
   const autoId = useId()
   const { effective } = useGlyphMotion({ mode, context })
   const prefix = idPrefix ?? autoId
+  const resolvedShape: Shape = shape ?? defaults.shape
+
+  const descriptor = deriveGlyph(seed, mappingVersion)
+
+  // --- transition state (must be declared before any early return) ---
+  const prevRef = useRef<GlyphDescriptor>(descriptor)
+  const counterRef = useRef(0)
+  const [tx, setTx] = useState<Transition | null>(null)
+
+  useEffect(() => {
+    const prev = prevRef.current
+    prevRef.current = descriptor
+    if (effective === 'static') {
+      setTx(null)
+      return
+    }
+    const letterChanged = prev.letter !== descriptor.letter
+    const eyeChanged = !letterChanged && prev.eyeVariant !== descriptor.eyeVariant
+    if (!letterChanged && !eyeChanged) return // gradient-only: the living gradient handles it
+
+    const id = (counterRef.current += 1)
+    setTx({ kind: letterChanged ? 'morph' : 'swap', id, from: prev })
+    const ms = letterChanged ? GOO_MORPH_MS : GOO_SWAP_MS
+    const timer = setTimeout(() => {
+      setTx((cur) => (cur && cur.id === id ? null : cur)) // settle only the latest
+    }, ms)
+    return () => clearTimeout(timer) // interrupt an in-flight transition
+    // seed (via mappingVersion) fully determines the descriptor; effective gates it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed, mappingVersion, effective])
 
   // Static / reduced-motion → the exact canonical frame (bypass, not freeze).
   if (effective === 'static') {
@@ -57,8 +100,7 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
     )
   }
 
-  const descriptor = deriveGlyph(seed, mappingVersion)
-  const scene = composeGlyph(descriptor, { shape: shape ?? defaults.shape })
+  const scene = composeGlyph(descriptor, { shape: resolvedShape })
   const pieces = buildGlyphSvgPieces(scene, {
     size,
     label,
@@ -72,12 +114,8 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
     .filter(Boolean)
     .join(' ')
 
-  // Root attributes: reuse the shared set; make interactive instances focusable
-  // so keyboard and touch users can trigger the animation (R13).
   const rootAttrs: Record<string, string | number> = { ...pieces.attributes }
-  if (interactive) {
-    delete rootAttrs['aria-hidden']
-  }
+  if (interactive) delete rootAttrs['aria-hidden']
 
   const outlineProps = outline
     ? {
@@ -89,33 +127,57 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
       }
     : {}
 
+  const morphing = tx?.kind === 'morph'
+  const swapping = tx?.kind === 'swap'
+  const gooId = gooFilterId(prefix)
+  const fromScene = morphing ? composeGlyph(tx.from, { shape: resolvedShape }) : null
+
+  const eyeGroups = (swap: boolean): ReactNode =>
+    eyes.centers.map((c, i) => (
+      <g key={i} transform={`translate(${c.x} ${c.y})`}>
+        <g
+          className={swap ? GLYPH_CLASS.eyeSwap : GLYPH_CLASS.eye}
+          dangerouslySetInnerHTML={{ __html: renderEyeShape(eyes.variant, eyes.scale) }}
+        />
+      </g>
+    ))
+
   return (
-    <svg
-      {...rootAttrs}
-      className={rootClass}
-      style={style}
-      {...(interactive ? { tabIndex: 0 } : {})}
-    >
+    <svg {...rootAttrs} className={rootClass} style={style} {...(interactive ? { tabIndex: 0 } : {})}>
       <style dangerouslySetInnerHTML={{ __html: GLYPH_MOTION_CSS }} />
       {label ? <title>{label}</title> : null}
-      <defs dangerouslySetInnerHTML={{ __html: pieces.defs }} />
+      <defs dangerouslySetInnerHTML={{ __html: pieces.defs + (morphing ? buildGooFilter(gooId) : '') }} />
       {background ? <rect width={CANONICAL_SIZE} height={CANONICAL_SIZE} fill={background} /> : null}
       <g clipPath={`url(#${pieces.clipId})`}>
         <g dangerouslySetInnerHTML={{ __html: pieces.backdropRect + pieces.washRect }} />
         <g className={GLYPH_CLASS.flare} dangerouslySetInnerHTML={{ __html: pieces.flareRects }} />
         <g dangerouslySetInnerHTML={{ __html: pieces.shadeRect }} />
       </g>
-      <g fill="#ffffff" {...outlineProps}>
-        <path d={mark.path} transform={mark.transform} fillRule={mark.fillRule} />
-        {eyes.centers.map((c, i) => (
-          <g key={i} transform={`translate(${c.x} ${c.y})`}>
-            <g
-              className={GLYPH_CLASS.eye}
-              dangerouslySetInnerHTML={{ __html: renderEyeShape(eyes.variant, eyes.scale) }}
-            />
+
+      {morphing && fromScene ? (
+        <>
+          <g fill="#ffffff" filter={`url(#${gooId})`}>
+            <g transform={fromScene.mark.transform}>
+              <g className={GLYPH_CLASS.morphOut}>
+                <path d={fromScene.mark.path} fillRule={fromScene.mark.fillRule} />
+              </g>
+            </g>
+            <g transform={mark.transform}>
+              <g className={GLYPH_CLASS.morphIn}>
+                <path d={mark.path} fillRule={mark.fillRule} />
+              </g>
+            </g>
           </g>
-        ))}
-      </g>
+          <g fill="#ffffff" {...outlineProps}>
+            {eyeGroups(false)}
+          </g>
+        </>
+      ) : (
+        <g fill="#ffffff" {...outlineProps}>
+          <path d={mark.path} transform={mark.transform} fillRule={mark.fillRule} />
+          {eyeGroups(Boolean(swapping))}
+        </g>
+      )}
     </svg>
   )
 }

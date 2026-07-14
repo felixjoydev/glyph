@@ -17,6 +17,9 @@ export const GLYPH_CLASS = {
   interactive: 'glyph--interactive',
   eye: 'glyph-eye',
   flare: 'glyph-flare',
+  morphIn: 'glyph-morph-in',
+  morphOut: 'glyph-morph-out',
+  eyeSwap: 'glyph-eye-swap',
 } as const
 
 /** The self-contained stylesheet injected into each animated `<svg>`. */
@@ -30,5 +33,12 @@ export const GLYPH_MOTION_CSS: string = `
 .glyph--ambient .glyph-flare{animation:glyph-drift 8.5s ease-in-out infinite}
 .glyph--interactive:hover .glyph-eye,.glyph--interactive:focus .glyph-eye,.glyph--interactive:focus-within .glyph-eye,.glyph--interactive:active .glyph-eye{animation:glyph-blink 3.4s ease-in-out infinite}
 .glyph--interactive:hover .glyph-flare,.glyph--interactive:focus .glyph-flare,.glyph--interactive:focus-within .glyph-flare,.glyph--interactive:active .glyph-flare{animation:glyph-drift 6.5s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.glyph-eye,.glyph-flare{animation:none !important}}
+.glyph-morph-in,.glyph-morph-out,.glyph-eye-swap{transform-box:fill-box;transform-origin:center}
+@keyframes glyph-morph-in{0%{opacity:0;transform:scale(.5)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes glyph-morph-out{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes glyph-eye-swap{0%{transform:scaleY(1)}42%{transform:scaleY(.06)}58%{transform:scaleY(.06)}100%{transform:scaleY(1)}}
+.glyph-morph-in{animation:glyph-morph-in var(--glyph-morph,440ms) ease-out both}
+.glyph-morph-out{animation:glyph-morph-out var(--glyph-morph,440ms) ease-in both}
+.glyph-eye-swap{animation:glyph-eye-swap var(--glyph-swap,380ms) ease-in-out both}
+@media (prefers-reduced-motion:reduce){.glyph-eye,.glyph-flare,.glyph-morph-in,.glyph-morph-out,.glyph-eye-swap{animation:none !important}}
 `.trim()
