@@ -66,8 +66,8 @@ describe('package.json exports contract (U1)', () => {
     }
   })
 
-  it('declares the glyph bin pointing at the CLI ESM output', () => {
-    expect(pkg.bin.glyph).toBe('./dist/cli.js')
+  it('declares the glyph bin pointing at the executable ESM output', () => {
+    expect(pkg.bin.glyph).toBe('./dist/bin.js')
   })
 
   it('keeps React an optional peer and resvg an optional dependency', () => {
@@ -124,8 +124,8 @@ describe('build output (U1)', () => {
     expect(core).not.toMatch(/from\s*["']motion/)
   })
 
-  it.runIf(built)('preserves the CLI shebang', () => {
-    expect(readFileSync(join(dist, 'cli.js'), 'utf8').startsWith('#!/usr/bin/env node')).toBe(true)
+  it.runIf(built)('preserves the bin shebang', () => {
+    expect(readFileSync(join(dist, 'bin.js'), 'utf8').startsWith('#!/usr/bin/env node')).toBe(true)
   })
 
   it.runIf(built)('marks the ./react entry as a "use client" boundary (and only it)', () => {

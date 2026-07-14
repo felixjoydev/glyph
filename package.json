@@ -15,7 +15,7 @@
     "fallback"
   ],
   "bin": {
-    "glyph": "./dist/cli.js"
+    "glyph": "./dist/bin.js"
   },
   "exports": {
     ".": {

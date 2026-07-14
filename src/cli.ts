@@ -1,16 +1,11 @@
-#!/usr/bin/env node
 /**
- * Glyph CLI — the `./cli` subpath and the `glyph` bin.
+ * Glyph CLI library surface — the `./cli` subpath.
  *
- * Batch pipeline: one seed or many (file / stdin) become deterministic SVG/PNG
- * files for no-JS contexts (F3). Real implementation lands in U7.
+ * Exposes the batch generator as importable functions (for programmatic use).
+ * The executable `glyph` bin lives in `./bin` so importing this module never
+ * triggers a generation run.
  */
 
-/** Entry point for the `glyph` bin. Wired up in U7. */
-export function run(argv: readonly string[] = process.argv.slice(2)): void {
-  void argv
-  process.stderr.write('glyph: CLI not yet implemented (U7)\n')
-  process.exitCode = 1
-}
-
-run()
+export { run, generate, parseCli, outputHash } from './cli/index'
+export type { CliOptions, GenerateResult, ManifestEntry, ParsedCli } from './cli/index'
+export { rasterizeToPng } from './cli/raster'
