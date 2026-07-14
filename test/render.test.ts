@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { renderGlyphSvg, renderGlyph, serializeGlyph } from '../src/core/render'
+import { renderGlyphSvg, renderGlyph, renderScene, serializeGlyph } from '../src/core/render'
 import { deriveGlyph } from '../src/core/seed'
 import { buildPalette } from '../src/core/palette'
+import { composeGlyph } from '../src/core/compose'
 
 const SVG_OPEN = /^<svg /
 
@@ -78,28 +79,26 @@ describe('renderGlyphSvg — placeholder (AE7, R18)', () => {
 })
 
 describe('renderGlyphSvg — outline serialization (R7, AE3)', () => {
-  it('serializes the low-contrast outline as a paint-order stroke on the mark group', () => {
-    // Find a seed whose palette earns an outline, then assert the stroke reaches the SVG.
-    let paleSeed: string | undefined
-    for (let i = 0; i < 500 && !paleSeed; i++) {
-      const d = deriveGlyph(`outline-${i}`)
-      if (!d.isPlaceholder && buildPalette(d.gradient).outline) paleSeed = `outline-${i}`
-    }
-    expect(paleSeed, 'expected at least one outlined palette in 500 seeds').toBeDefined()
-    const svg = renderGlyphSvg({ seed: paleSeed!, idPrefix: 'o' })
+  it('serializes an outline as a paint-order stroke when the scene carries one', () => {
+    // The milk-and-pool palette rarely emits an outline, so exercise the render
+    // path directly with a scene that has one — the R7 backstop serialization.
+    const scene = composeGlyph(deriveGlyph('outline-scene'))
+    const withOutline = { ...scene, outline: { color: '#334455', opacity: 0.4, widthRatio: 0.02 } }
+    const svg = serializeGlyph(renderScene(withOutline, { idPrefix: 'o' }))
     expect(svg).toContain('paint-order="stroke"')
-    expect(svg).toMatch(/stroke-width="[\d.]+"/)
-    expect(svg).toMatch(/stroke-opacity="[\d.]+"/)
+    expect(svg).toContain('stroke="#334455"')
+    expect(svg).toContain('stroke-width="2"') // 0.02 * 100 canonical units
+    expect(svg).toContain('stroke-opacity="0.4"')
   })
 
-  it('a deep, legible palette renders no outline stroke on the mark', () => {
-    let deepSeed: string | undefined
-    for (let i = 0; i < 500 && !deepSeed; i++) {
-      const d = deriveGlyph(`deep-${i}`)
-      if (!d.isPlaceholder && !buildPalette(d.gradient).outline) deepSeed = `deep-${i}`
+  it('a legible palette (the common case) renders no outline stroke on the mark', () => {
+    let clearSeed: string | undefined
+    for (let i = 0; i < 500 && !clearSeed; i++) {
+      const d = deriveGlyph(`clear-${i}`)
+      if (!d.isPlaceholder && !buildPalette(d.gradient).outline) clearSeed = `clear-${i}`
     }
-    expect(deepSeed, 'expected at least one non-outlined palette in 500 seeds').toBeDefined()
-    expect(renderGlyphSvg({ seed: deepSeed!, idPrefix: 'o' })).not.toContain('paint-order="stroke"')
+    expect(clearSeed, 'expected a non-outlined palette in 500 seeds').toBeDefined()
+    expect(renderGlyphSvg({ seed: clearSeed!, idPrefix: 'o' })).not.toContain('paint-order="stroke"')
   })
 })
 

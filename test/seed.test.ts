@@ -48,6 +48,14 @@ describe('firstLetterKey (R3, R18)', () => {
     expect(firstLetterKey('Ñoño', MAPPING_VERSION)).toBe('n') // Ñoño
   })
 
+  it('folds stroked / ligature Latin letters NFD leaves intact', () => {
+    expect(firstLetterKey('Łukasz', MAPPING_VERSION)).toBe('l') // Ł
+    expect(firstLetterKey('Ørsted', MAPPING_VERSION)).toBe('o') // Ø
+    expect(firstLetterKey('Đinh', MAPPING_VERSION)).toBe('d') // Đ
+    expect(firstLetterKey('Æsir', MAPPING_VERSION)).toBe('a') // Æ
+    expect(firstLetterKey('Ħagar', MAPPING_VERSION)).toBe('h') // Ħ
+  })
+
   it('returns null when there is no usable Latin letter', () => {
     expect(firstLetterKey('123', MAPPING_VERSION)).toBeNull()
     expect(firstLetterKey('!!!', MAPPING_VERSION)).toBeNull()

@@ -30,16 +30,19 @@ export const CONTENT_RADIUS = 37
 export const GOO_HEADROOM: number = SAFE_RADIUS - CONTENT_RADIUS
 
 // Letter placement box (lower-centered; eyes float in the headroom above).
-const LETTER_MAX_W = 48
-const LETTER_MAX_H = 36
+// Smaller than the eyes' visual weight would suggest so the letter and the
+// (now larger) eyes read as a balanced pair, with more milk margin around both.
+const LETTER_MAX_W = 34
+const LETTER_MAX_H = 28
 const LETTER_CENTER_X = CENTER
-const LETTER_CENTER_Y = 58
+const LETTER_CENTER_Y = 60
 
 // Default eye-anchor geometry (used when a glyph carries no author anchor).
-const EYE_SCALE = 5
-const EYE_GAP = 5
-const EYE_MIN_SPACING = 16
-const EYE_MAX_SPACING = 26
+// Eyes enlarged to roughly match the letter's weight; gap widened for air.
+const EYE_SCALE = 7
+const EYE_GAP = 8
+const EYE_MIN_SPACING = 18
+const EYE_MAX_SPACING = 28
 
 /** A placed axis-aligned box in canonical coordinates. */
 export interface PlacedBox {

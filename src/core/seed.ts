@@ -31,13 +31,33 @@ export function normalizeSeed(seed: string | null | undefined): string {
 }
 
 /**
- * Fold a single already-lowercased character to its base a–z letter by NFD-
- * decomposing and stripping combining marks (é→e, ñ→n, á→a). Returns the base
- * character, or the original if it does not reduce to ASCII.
+ * Stroked / ligature Latin letters that NFD does not decompose to a base +
+ * combining mark. Keys are lowercase (normalization case-folds first).
+ */
+const LATIN_STROKE_FOLD: Readonly<Record<string, string>> = {
+  ł: 'l',
+  ø: 'o',
+  đ: 'd',
+  ð: 'd',
+  æ: 'a',
+  œ: 'o',
+  ħ: 'h',
+  ŧ: 't',
+  ı: 'i',
+  ß: 's',
+  þ: 't',
+}
+
+/**
+ * Fold a single already-lowercased character to its base a–z letter: NFD-
+ * decompose and strip combining marks (é→e, ñ→n, á→a), then map the common
+ * stroked/ligature Latin letters NFD leaves intact (ł→l, ø→o, đ→d, æ→a, ħ→h).
+ * Returns the base character, or the original if it does not reduce to ASCII.
  */
 function foldToBase(char: string): string {
   const stripped = char.normalize('NFD').replace(/\p{M}/gu, '')
-  return stripped.length > 0 ? stripped[0]! : char
+  const base = (stripped.length > 0 ? stripped[0]! : char).toLowerCase()
+  return LATIN_STROKE_FOLD[base] ?? base
 }
 
 /**

@@ -17,7 +17,7 @@
  */
 
 import type { GradientParams } from './types'
-import { apcaLc, oklchToHex, oklchToSrgb, WHITE, type OklchColor } from './oklch'
+import { apcaLc, mixOklch, oklchToHex, oklchToSrgb, WHITE, type OklchColor } from './oklch'
 
 /** APCA Lc magnitude the white mark targets against its background (R7). */
 export const LEGIBILITY_FLOOR_LC = 60
@@ -80,93 +80,144 @@ function stop(offset: number, color: OklchColor, opacity: number): PaletteStop {
 /**
  * Build the deterministic flare palette for a seed's gradient params.
  *
- * The lightness param spans moody→pastel: high lightness yields a pale, low-
- * chroma palette (which then earns an outline), low lightness a deep, rich one.
+ * "Milk-and-pool" model: a light, near-white base (the milk) with a soft colored
+ * pool centered under the mark that fades back to the milk at the tile edge. The
+ * white mark sits on the richest part of the pool, so it stays legible while the
+ * tile as a whole reads light and airy. The lightness param nudges the pool's
+ * depth (deeper → richer, lighter → softer) within a band kept legible enough
+ * that the outline treatment almost never has to fire.
  */
+/** |APCA Lc| of white over an OKLCH tone (the mark's legibility signal). */
+function whiteContrastAt(L: number, C: number, H: number): number {
+  return Math.abs(apcaLc(WHITE, oklchToSrgb({ L, C, H })))
+}
+
+/**
+ * Spread hues out of the muddy yellow-olive band (~95° OKLCH), which can't be
+ * made airy while a white mark stays legible. Seeds are pushed away from the
+ * band center so few land on khaki; hues outside ±`span` are untouched. Pure and
+ * deterministic — identity still follows the seed, just off the dead zone.
+ */
+function demudHue(h: number): number {
+  const center = 95
+  const span = 52
+  let d = ((h - center + 540) % 360) - 180
+  if (Math.abs(d) < span) {
+    d = Math.sign(d) * span * Math.pow(Math.abs(d) / span, 0.6)
+  }
+  return (center + d + 360) % 360
+}
+
+/**
+ * Solve for the lightest pool lightness whose white-over-pool contrast still
+ * meets `target`. Contrast falls monotonically as L rises, so a fixed-iteration
+ * binary search is deterministic. This is what keeps the mark legible on every
+ * hue WITHOUT an outline: luminous hues (yellow/lime) settle deeper, low-
+ * luminance hues (blue/violet) stay airy — uniform contrast, no hard ring.
+ */
+function coreLightnessFor(C: number, H: number, target: number): number {
+  const lo0 = 0.42 // never moodier than this
+  const hi0 = 0.72 // never paler than this (keeps white reading)
+  if (whiteContrastAt(hi0, C, H) >= target) return hi0
+  if (whiteContrastAt(lo0, C, H) <= target) return lo0
+  let lo = lo0
+  let hi = hi0
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2
+    if (whiteContrastAt(mid, C, H) >= target) lo = mid
+    else hi = mid
+  }
+  return lo
+}
+
 export function buildPalette(gradient: GradientParams): Palette {
-  const baseHue = gradient.hue * 360
-  const accentDelta = 30 + gradient.hueSpread * 100 // 30..130° — analogous→triadic
+  const baseHue = demudHue(gradient.hue * 360)
+  const accentDelta = 22 + gradient.hueSpread * 74 // 22..96° — analogous→triadic
   const accentHue = baseHue + accentDelta
 
-  // Lightness band: high draw → pale/airy, low draw → deep/moody.
-  const lightL = 0.5 + gradient.lightness * 0.36 // 0.50..0.86 (lightest wash stop)
-  const deepL = clamp(lightL - 0.3, 0.14, 0.6) // ~0.20..0.56
-  const midL = (deepL + lightL) / 2
+  // Pool core (under the mark). Chroma is a rich pastel; lightness is derived
+  // from a white-contrast target so the mark reads on any hue with no outline.
+  const coreC = 0.11 + gradient.chroma * 0.09 // 0.11..0.20
+  const contrastTarget = 62 + (1 - gradient.lightness) * 16 // 62..78 (seed varies depth)
+  const coreL = coreLightnessFor(coreC, baseHue, contrastTarget)
 
-  // Chroma: richer for dark palettes, softer (pastel) for light ones.
-  const cWash = (0.05 + gradient.chroma * 0.09) * (1 - 0.4 * gradient.lightness)
-  const cGlow = clamp(0.1 + gradient.chroma * 0.11, 0.08, 0.24)
+  // Milk edge — a light tint of the hue (not pure white), so the orb keeps a
+  // soft but readable edge against a white page, like the reference swatches.
+  const edgeL = 0.9 + gradient.lightness * 0.035 // 0.900..0.935
+  const edgeC = 0.024 + gradient.chroma * 0.03 // 0.024..0.054
 
-  const deep: OklchColor = { L: deepL, C: cWash * 0.9, H: baseHue }
-  const mid: OklchColor = { L: midL, C: cWash, H: baseHue + 6 }
-  const light: OklchColor = { L: lightL, C: cWash * 0.82, H: baseHue + 14 }
+  const core: OklchColor = { L: coreL, C: coreC, H: baseHue }
+  const coreSoft: OklchColor = { L: coreL + 0.14, C: coreC * 0.8, H: accentHue - 6 }
+  const edge: OklchColor = { L: edgeL, C: edgeC, H: baseHue + 14 }
+  const edge2: OklchColor = { L: edgeL - 0.018, C: edgeC * 1.15, H: baseHue - 12 }
 
+  // Base wash: the milk. A gentle light-on-light gradient so the tile isn't flat.
   const wash: LinearWash = {
     angleDeg: gradient.angle * 360,
-    stops: [stop(0, deep, 1), stop(0.55, mid, 1), stop(1, light, 1)],
+    stops: [stop(0, edge, 1), stop(1, edge2, 1)],
   }
 
-  // Primary glow — a bright, warm-accented radial pushed toward one edge.
-  const angleRad = (gradient.angle * 360 * Math.PI) / 180
-  const gx = clamp(0.5 + 0.4 * Math.cos(angleRad), 0.08, 0.92)
-  const gy = clamp(0.5 + 0.4 * Math.sin(angleRad), 0.08, 0.92)
-  const glowCore: OklchColor = { L: clamp(lightL + 0.14, 0.55, 0.94), C: cGlow, H: accentHue }
-  const glowInner: OklchColor = { L: clamp(lightL + 0.02, 0.5, 0.88), C: cGlow * 0.85, H: accentHue - 8 }
+  // Primary pool — a soft colored radial centered under the mark that falls off
+  // to the milk well before the edge, so a light, airy ring frames the tile.
   const flares: RadialFlare[] = [
     {
-      cx: gx,
-      cy: gy,
-      r: 0.85,
+      cx: 0.5,
+      cy: 0.47,
+      r: 0.86,
       stops: [
-        stop(0, glowCore, 0.92),
-        stop(0.4, glowInner, 0.55),
-        stop(1, mid, 0),
+        stop(0, core, 1),
+        stop(0.4, coreSoft, 0.62),
+        stop(0.85, coreSoft, 0),
       ],
     },
   ]
 
-  // Secondary accent flare on the opposite side for richer palettes (variant-gated).
+  // Secondary accent glow, offset toward one edge for a two-tone tile (variant-gated).
   if (gradient.variant > 0.5) {
-    const accent2: OklchColor = { L: clamp(midL + 0.16, 0.5, 0.9), C: cGlow * 0.9, H: baseHue - accentDelta * 0.6 }
+    const angleRad = (gradient.angle * 360 * Math.PI) / 180
+    const ax = clamp(0.5 + 0.34 * Math.cos(angleRad), 0.2, 0.8)
+    const ay = clamp(0.5 + 0.34 * Math.sin(angleRad), 0.2, 0.8)
+    const accentGlow: OklchColor = { L: clamp(coreL + 0.18, 0.5, 0.82), C: coreC * 0.85, H: accentHue }
     flares.push({
-      cx: clamp(1 - gx, 0.08, 0.92),
-      cy: clamp(1 - gy, 0.08, 0.92),
-      r: 0.62,
-      stops: [stop(0, accent2, 0.6), stop(0.6, mid, 0.18), stop(1, mid, 0)],
+      cx: ax,
+      cy: ay,
+      r: 0.58,
+      stops: [stop(0, accentGlow, 0.55), stop(1, accentGlow, 0)],
     })
   }
 
-  // Deepen the center under the mark's safe zone (helps the white mark read).
-  const shadeCore: OklchColor = { L: clamp(deepL - 0.02, 0.12, 0.5), C: cWash * 0.7, H: baseHue }
+  // Deepen the very center under the mark's safe zone (keeps the white mark reading).
+  const shadeCore: OklchColor = { L: clamp(coreL - 0.08, 0.34, 0.55), C: coreC * 0.9, H: baseHue }
   const markShade: RadialFlare = {
     cx: 0.5,
     cy: 0.5,
-    r: 0.62,
-    stops: [stop(0, shadeCore, 0.34), stop(1, shadeCore, 0)],
+    r: 0.5,
+    stops: [stop(0, shadeCore, 0.32), stop(1, shadeCore, 0)],
   }
 
-  // Legibility: evaluate white vs the lightest wash tone (worst case under mark).
-  const lightestSrgb = oklchToSrgb(light)
-  const markContrastLc = apcaLc(WHITE, lightestSrgb)
+  // Legibility: evaluate white vs the effective tone under the mark (pool core,
+  // deepened by the center shade) — the region the mark actually overlaps.
+  const centerTone = mixOklch(core, shadeCore, 0.32)
+  const markContrastLc = apcaLc(WHITE, oklchToSrgb(centerTone))
   const magnitude = Math.abs(markContrastLc)
 
   let outline: OutlineTreatment | null = null
   if (magnitude < LEGIBILITY_FLOOR_LC) {
     const deficit = clamp((LEGIBILITY_FLOOR_LC - magnitude) / LEGIBILITY_FLOOR_LC, 0, 1)
     outline = {
-      color: oklchToHex({ L: clamp(deepL - 0.06, 0.1, 0.4), C: cWash * 0.6, H: baseHue }),
-      opacity: 0.35 + deficit * 0.3, // 0.35..0.65
-      widthRatio: 0.018 + deficit * 0.02, // 0.018..0.038
+      color: oklchToHex({ L: clamp(coreL - 0.16, 0.32, 0.52), C: coreC * 0.7, H: baseHue }),
+      opacity: 0.22 + deficit * 0.24, // 0.22..0.46 (soft, tinted — not a hard ring)
+      widthRatio: 0.012 + deficit * 0.012, // 0.012..0.024 (thin)
     }
   }
 
   return {
-    backdrop: oklchToHex(deep),
+    backdrop: oklchToHex(core),
     wash,
     flares,
     markShade,
     outline,
-    lightestUnderMark: oklchToHex(light),
+    lightestUnderMark: oklchToHex(centerTone),
     markContrastLc,
   }
 }

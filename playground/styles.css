@@ -1,13 +1,17 @@
 :root {
-  --bg: #0c0d12;
-  --panel: #15161d;
-  --panel-2: #1c1e27;
-  --border: #262833;
-  --text: #e9e9ef;
-  --muted: #9a9cab;
-  --accent: #ff5fa2;
-  --accent-2: #6ea8ff;
-  color-scheme: dark;
+  --bg: #f4f4f6;
+  --panel: #ffffff;
+  --panel-2: #fafafb;
+  --border: #ececf0;
+  --text: #1c1d22;
+  --muted: #8a8c96;
+  --accent: #7c6cf0;
+  --accent-2: #4f8bf0;
+  /* The subtle card shadow the design calls for:
+     SwiftUI .shadow(.black.opacity(0.1), radius: 2, x: 0, y: 2). */
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.06);
+  color-scheme: light;
 }
 
 * {
@@ -16,10 +20,12 @@
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 70% -10%, #1a1440 0%, transparent 60%), var(--bg);
+  background: var(--bg);
   color: var(--text);
   font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 .wrap {
@@ -36,14 +42,11 @@ header.hero {
   margin: 0;
   font-size: 34px;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #fff, #b9bccb);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
 }
 
 .hero p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   max-width: 60ch;
 }
@@ -62,10 +65,11 @@ header.hero {
 }
 
 .card {
-  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 22px;
+  box-shadow: var(--shadow-soft);
 }
 
 .stage {
@@ -77,23 +81,26 @@ header.hero {
   min-height: 320px;
 }
 
+/* Crisp: the glyph is vector SVG. Only a light, tight shadow — no big blur that
+   would rasterize the shape into a soft, grainy layer. */
 .stage .avatar {
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
 .seed-input {
   width: 100%;
-  background: #0e0f15;
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 16px;
   color: var(--text);
   font-size: 18px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .seed-input:focus {
   border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px rgba(79, 139, 240, 0.15);
 }
 
 .hint {
@@ -125,7 +132,7 @@ header.hero {
 
 .chip {
   border: 1px solid var(--border);
-  background: #0e0f15;
+  background: #fff;
   color: var(--text);
   padding: 8px 14px;
   border-radius: 999px;
@@ -134,12 +141,12 @@ header.hero {
   transition: all 0.12s ease;
 }
 .chip:hover {
-  border-color: #3a3d4d;
+  border-color: #d6d7de;
 }
 .chip[aria-pressed='true'] {
-  background: linear-gradient(90deg, var(--accent), #ff8a5f);
+  background: var(--text);
   border-color: transparent;
-  color: #1a0d14;
+  color: #fff;
   font-weight: 600;
 }
 
@@ -175,20 +182,25 @@ input[type='range'] {
 }
 
 .tile {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.12s ease, background 0.12s ease;
 }
 .tile:hover {
-  transform: translateY(-3px);
-  border-color: #3a3d4d;
+  transform: translateY(-2px);
+  background: var(--panel);
+}
+/* Every avatar carries the same subtle, crisp shadow as the reference swatches. */
+.tile :where(svg),
+.compare .cell :where(svg) {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 .tile .name {
   font-size: 13px;
@@ -208,7 +220,7 @@ input[type='range'] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 .compare .cell span {
   font-size: 12px;
@@ -221,6 +233,7 @@ details.src {
   border-radius: 14px;
   background: var(--panel);
   padding: 4px 18px;
+  box-shadow: var(--shadow-soft);
 }
 details.src summary {
   cursor: pointer;
@@ -231,8 +244,8 @@ details.src pre {
   overflow-x: auto;
   font-size: 12px;
   line-height: 1.45;
-  color: #c9ccdb;
-  background: #0e0f15;
+  color: #3a3d47;
+  background: #f6f6f8;
   border-radius: 10px;
   padding: 14px;
 }
