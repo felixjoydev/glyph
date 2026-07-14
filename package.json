@@ -55,8 +55,12 @@
   "types": "./dist/index.d.ts",
   "typesVersions": {
     "*": {
-      "react": ["./dist/react.d.ts"],
-      "cli": ["./dist/cli.d.ts"]
+      "react": [
+        "./dist/react.d.ts"
+      ],
+      "cli": [
+        "./dist/cli.d.ts"
+      ]
     }
   },
   "files": [

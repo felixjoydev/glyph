@@ -127,4 +127,13 @@ describe('build output (U1)', () => {
   it.runIf(built)('preserves the CLI shebang', () => {
     expect(readFileSync(join(dist, 'cli.js'), 'utf8').startsWith('#!/usr/bin/env node')).toBe(true)
   })
+
+  it.runIf(built)('marks the ./react entry as a "use client" boundary (and only it)', () => {
+    for (const f of ['react.js', 'react.cjs']) {
+      expect(readFileSync(join(dist, f), 'utf8')).toMatch(/^['"]use client['"];/)
+    }
+    for (const f of ['index.js', 'cli.js']) {
+      expect(readFileSync(join(dist, f), 'utf8')).not.toContain('use client')
+    }
+  })
 })
