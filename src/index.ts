@@ -46,5 +46,9 @@ export {
 } from './core/geometry'
 export { LETTERFORM_KEYS } from './assets/letterforms'
 
+// Static renderer (U5) — the primary render entry point
+export { renderGlyphSvg, renderGlyph, renderScene, serializeGlyph } from './core/render'
+export type { RenderOptions, RenderedGlyph } from './core/render'
+
 /** Package identity, surfaced for debugging and version pinning. */
 export const GLYPH_PACKAGE_NAME = 'glyph'
