@@ -13,4 +13,7 @@ export { GlyphProvider, useGlyphDefaults, GLYPH_DEFAULTS } from './react/GlyphPr
 export type { GlyphProviderProps, GlyphDefaults, GlyphMode } from './react/GlyphProvider'
 
 // Animated layer (U8/U9)
-// export { AnimatedGlyph } from './react/AnimatedGlyph'
+export { AnimatedGlyph } from './react/AnimatedGlyph'
+export type { AnimatedGlyphProps } from './react/AnimatedGlyph'
+export { resolveMotion, usePrefersReducedMotion, useGlyphMotion } from './react/useGlyphMotion'
+export type { GlyphContextMode, EffectiveMotion, GlyphMotion } from './react/useGlyphMotion'

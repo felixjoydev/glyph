@@ -14,7 +14,7 @@
  */
 
 import { num } from './format'
-import type { GlyphScene } from './compose'
+import type { GlyphScene, SceneEyes } from './compose'
 import { composeGlyph } from './compose'
 import { deriveGlyph } from './seed'
 import { CANONICAL_SIZE, shapeClip } from './geometry'
@@ -100,11 +100,43 @@ function eyeGroup(variant: string, scale: number, c: { x: number; y: number }): 
   return `<g transform="translate(${num(c.x)} ${num(c.y)})">${renderEyeShape(variant, scale)}</g>`
 }
 
-/** Build the inner markup + root attributes for a composed scene. */
-export function renderScene(
+const FULL_RECT = `width="${num(CANONICAL_SIZE)}" height="${num(CANONICAL_SIZE)}"`
+
+/**
+ * The decomposed SVG pieces of a scene — the single source of truth shared by
+ * the static string renderer and the animated React tree (U8), so both stay
+ * visually identical. Ids are namespaced by `idPrefix`.
+ */
+export interface GlyphSvgPieces {
+  readonly attributes: Readonly<Record<string, string | number>>
+  readonly clipId: string
+  /** `<defs>` inner: clipPath + all gradients. */
+  readonly defs: string
+  /** Optional full-tile background rect (empty when transparent). */
+  readonly backgroundRect: string
+  /** The deepest solid backdrop rect (clipped to the frame). */
+  readonly backdropRect: string
+  /** The linear wash rect. */
+  readonly washRect: string
+  /** The radial flare glow rects (the "living gradient" group content). */
+  readonly flareRects: string
+  /** The center-deepening shade rect. */
+  readonly shadeRect: string
+  /** Attributes for the white mark `<g>` (fill + optional outline). */
+  readonly markGroupAttributes: string
+  /** The mark `<path>` (letter or placeholder). */
+  readonly markPath: string
+  /** Eye placement, for building (optionally animated) eye groups. */
+  readonly eyes: SceneEyes
+  /** `<title>` element when labeled, else empty. */
+  readonly title: string
+}
+
+/** Build the shared SVG pieces + root attributes for a composed scene. */
+export function buildGlyphSvgPieces(
   scene: GlyphScene,
   opts: { size?: number; label?: string; idPrefix: string; background?: string },
-): RenderedGlyph {
+): GlyphSvgPieces {
   const size = opts.size ?? 128
   const p = sanitizeId(opts.idPrefix)
   const { palette, eyes, mark, outline } = scene
@@ -114,37 +146,16 @@ export function renderScene(
   const shadeId = `${p}-shade`
   const flareIds = palette.flares.map((_, i) => `${p}-flare${i}`)
 
-  // --- defs ---
   const defs =
     `<clipPath id="${clipId}">${shapeClip(scene.shape, CANONICAL_SIZE)}</clipPath>` +
     linearDefs(washId, palette.wash) +
     palette.flares.map((f, i) => radialDefs(flareIds[i]!, f)).join('') +
     radialDefs(shadeId, palette.markShade)
 
-  // --- background gradient stack (clipped to the frame shape) ---
-  const full = `width="${num(CANONICAL_SIZE)}" height="${num(CANONICAL_SIZE)}"`
-  const bgLayers =
-    `<rect ${full} fill="${palette.backdrop}"/>` +
-    `<rect ${full} fill="url(#${washId})"/>` +
-    flareIds.map((id) => `<rect ${full} fill="url(#${id})"/>`).join('') +
-    `<rect ${full} fill="url(#${shadeId})"/>`
-  const frame = `<g clip-path="url(#${clipId})">${bgLayers}</g>`
-
-  // --- the white mark + eyes (unclipped; always inside the safe circle) ---
   const outlineAttrs = outline
     ? ` stroke="${outline.color}" stroke-width="${num(outline.widthRatio * CANONICAL_SIZE)}"` +
       ` stroke-opacity="${num(outline.opacity)}" stroke-linejoin="round" paint-order="stroke"`
     : ''
-  const markPath = `<path d="${mark.path}" transform="${mark.transform}" fill-rule="${mark.fillRule}"/>`
-  const eyePair =
-    eyeGroup(eyes.variant, eyes.scale, eyes.centers[0]) +
-    eyeGroup(eyes.variant, eyes.scale, eyes.centers[1])
-  const markGroup = `<g fill="#ffffff"${outlineAttrs}>${markPath}${eyePair}</g>`
-
-  const bg = opts.background ? `<rect ${full} fill="${opts.background}"/>` : ''
-  const title = opts.label ? `<title>${escapeXml(opts.label)}</title>` : ''
-
-  const markup = `<defs>${defs}</defs>${title}${bg}${frame}${markGroup}`
 
   const attributes: Record<string, string | number> = {
     xmlns: 'http://www.w3.org/2000/svg',
@@ -159,7 +170,41 @@ export function renderScene(
     attributes['aria-hidden'] = 'true'
   }
 
-  return { attributes, markup }
+  return {
+    attributes,
+    clipId,
+    defs,
+    backgroundRect: opts.background ? `<rect ${FULL_RECT} fill="${opts.background}"/>` : '',
+    backdropRect: `<rect ${FULL_RECT} fill="${palette.backdrop}"/>`,
+    washRect: `<rect ${FULL_RECT} fill="url(#${washId})"/>`,
+    flareRects: flareIds.map((id) => `<rect ${FULL_RECT} fill="url(#${id})"/>`).join(''),
+    shadeRect: `<rect ${FULL_RECT} fill="url(#${shadeId})"/>`,
+    markGroupAttributes: ` fill="#ffffff"${outlineAttrs}`,
+    markPath: `<path d="${mark.path}" transform="${mark.transform}" fill-rule="${mark.fillRule}"/>`,
+    eyes,
+    title: opts.label ? `<title>${escapeXml(opts.label)}</title>` : '',
+  }
+}
+
+/** Build the inner markup + root attributes for a composed scene (static frame). */
+export function renderScene(
+  scene: GlyphScene,
+  opts: { size?: number; label?: string; idPrefix: string; background?: string },
+): RenderedGlyph {
+  const pieces = buildGlyphSvgPieces(scene, opts)
+  const eyePair =
+    eyeGroup(pieces.eyes.variant, pieces.eyes.scale, pieces.eyes.centers[0]) +
+    eyeGroup(pieces.eyes.variant, pieces.eyes.scale, pieces.eyes.centers[1])
+  const frame =
+    `<g clip-path="url(#${pieces.clipId})">` +
+    pieces.backdropRect +
+    pieces.washRect +
+    pieces.flareRects +
+    pieces.shadeRect +
+    `</g>`
+  const markGroup = `<g${pieces.markGroupAttributes}>${pieces.markPath}${eyePair}</g>`
+  const markup = `<defs>${pieces.defs}</defs>${pieces.title}${pieces.backgroundRect}${frame}${markGroup}`
+  return { attributes: pieces.attributes, markup }
 }
 
 /** Serialize root attributes into an attribute string (XML-escaped values). */
