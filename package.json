@@ -72,6 +72,8 @@
     "build": "tsup",
     "build:assets": "tsx scripts/build-assets.ts",
     "corpus:build": "tsx scripts/build-corpus.ts",
+    "playground": "vite --config playground/vite.config.ts",
+    "playground:build": "vite build --config playground/vite.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -102,6 +104,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "culori": "^4.0.1",
     "jsdom": "^25.0.1",
     "publint": "^0.3.14",
@@ -110,6 +113,7 @@
     "tsup": "^8.5.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
+    "vite": "^6.4.3",
     "vitest": "^3.0.0"
   },
   "engines": {

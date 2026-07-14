@@ -58,6 +58,19 @@ cat guests.txt | npx glyph --format png -o ./avatars   # batch, one seed per lin
 Mode precedence (highest wins): `reduced-motion` → per-instance `mode` →
 `solo`/`list` context → `<GlyphProvider>` default.
 
+## Playground
+
+An interactive playground runs against the library source (instant HMR, no build):
+
+```sh
+npm install
+npm run playground   # opens a Vite dev server
+```
+
+Type a name to watch the letter goo-morph when its initial changes, the eyes
+blink-swap, and the flare drift; toggle shape, mode (static / animated / solo),
+and size; and browse a gallery of sample seeds.
+
 ## Shapes
 
 `circle` · `square` · `squircle` (default) · `rounded`. The derived identity
