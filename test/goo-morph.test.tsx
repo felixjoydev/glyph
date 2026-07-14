@@ -40,6 +40,20 @@ function sameLetterDifferentEye(letter: string): [string, string] {
   throw new Error(`no same-letter different-eye pair for "${letter}"`)
 }
 
+/** Find two same-initial seeds sharing an eye variant (→ a gradient-only change). */
+function sameLetterSameEye(letter: string): [string, string] {
+  const byEye = new Map<string, string>()
+  for (let i = 0; i < 5000; i++) {
+    const seed = `${letter}${i}`
+    const d = deriveGlyph(seed)
+    if (d.letter !== letter) continue
+    const prev = byEye.get(d.eyeVariant)
+    if (prev !== undefined) return [prev, seed]
+    byEye.set(d.eyeVariant, seed)
+  }
+  throw new Error(`no same-letter same-eye pair for "${letter}"`)
+}
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -123,6 +137,36 @@ describe('<AnimatedGlyph> — placeholder morph endpoints & interruption (AE4)',
     // exactly one outgoing + one incoming layer — no accumulation
     expect(container.querySelectorAll('.glyph-morph-out')).toHaveLength(1)
     expect(container.querySelectorAll('.glyph-morph-in')).toHaveLength(1)
+  })
+
+  it('a gradient-only change settles an in-flight morph (no stranded goo)', () => {
+    const [k1, k2] = sameLetterSameEye('k') // same letter k + same eye → gradient-only between them
+    const { container, rerender } = render(<AnimatedGlyph seed="Jan" mode="animated" idPrefix="t" />)
+    act(() => rerender(<AnimatedGlyph seed={k1} mode="animated" idPrefix="t" />)) // J→K morph
+    expect(container.querySelector('#t-goo')).not.toBeNull()
+    act(() => rerender(<AnimatedGlyph seed={k2} mode="animated" idPrefix="t" />)) // gradient-only
+    expect(container.querySelector('#t-goo')).toBeNull() // settled, not stranded
+    expect(container.querySelector('.glyph-morph-out')).toBeNull()
+  })
+
+  it('a mode/context flip settles an in-flight transition', () => {
+    const { container, rerender } = render(<AnimatedGlyph seed="Jan" mode="animated" idPrefix="t" />)
+    act(() => rerender(<AnimatedGlyph seed="Kan" mode="animated" idPrefix="t" />)) // morph
+    expect(container.querySelector('#t-goo')).not.toBeNull()
+    act(() => rerender(<AnimatedGlyph seed="Kan" context="solo" idPrefix="t" />)) // ambient→interactive flip
+    expect(container.querySelector('#t-goo')).toBeNull() // settled
+  })
+
+  it('unmounting mid-transition clears the settle timer without error', () => {
+    vi.useFakeTimers()
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { container, rerender, unmount } = render(<AnimatedGlyph seed="Jan" mode="animated" idPrefix="t" />)
+    act(() => rerender(<AnimatedGlyph seed="Kan" mode="animated" idPrefix="t" />))
+    expect(container.querySelector('#t-goo')).not.toBeNull()
+    unmount()
+    act(() => vi.advanceTimersByTime(GOO_MORPH_MS + 50)) // timer would fire post-unmount if not cleaned up
+    expect(errSpy).not.toHaveBeenCalled()
+    errSpy.mockRestore()
   })
 })
 

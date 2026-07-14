@@ -21,7 +21,7 @@ import { CANONICAL_SIZE, shapeClip } from './geometry'
 import { renderEyeShape } from '../assets/eyes'
 import { MAPPING_VERSION } from './version'
 import type { MappingVersion, Shape } from './types'
-import type { LinearWash, PaletteStop, RadialFlare } from './palette'
+import type { LinearWash, OutlineTreatment, PaletteStop, RadialFlare } from './palette'
 
 /** Options for rendering a glyph to SVG. */
 export interface RenderOptions {
@@ -33,7 +33,12 @@ export interface RenderOptions {
   readonly size?: number
   /** Accessible name → `role="img"` + `aria-label` + `<title>`. Absent → `aria-hidden`. */
   readonly label?: string
-  /** Namespace for gradient/clip ids (SSR-stable). Defaults to a per-seed hash. */
+  /**
+   * Namespace for gradient/clip ids (SSR-stable). Defaults to a per-seed hash,
+   * so rendering the SAME seed more than once in a single document yields
+   * duplicate ids (harmless — the gradients are identical); pass a distinct
+   * `idPrefix` per instance when that matters. The React `<Glyph>` uses `useId`.
+   */
   readonly idPrefix?: string
   /** Mapping version to resolve against (default latest). */
   readonly mappingVersion?: MappingVersion
@@ -100,6 +105,18 @@ function eyeGroup(variant: string, scale: number, c: { x: number; y: number }): 
   return `<g transform="translate(${num(c.x)} ${num(c.y)})">${renderEyeShape(variant, scale)}</g>`
 }
 
+/**
+ * The white-mark outline as concrete stroke values — the single source shared by
+ * the static string path and the animated JSX path, so the two never drift (R7).
+ */
+export function outlineStroke(outline: OutlineTreatment): {
+  readonly color: string
+  readonly width: number
+  readonly opacity: number
+} {
+  return { color: outline.color, width: outline.widthRatio * CANONICAL_SIZE, opacity: outline.opacity }
+}
+
 const FULL_RECT = `width="${num(CANONICAL_SIZE)}" height="${num(CANONICAL_SIZE)}"`
 
 /**
@@ -152,10 +169,13 @@ export function buildGlyphSvgPieces(
     palette.flares.map((f, i) => radialDefs(flareIds[i]!, f)).join('') +
     radialDefs(shadeId, palette.markShade)
 
-  const outlineAttrs = outline
-    ? ` stroke="${outline.color}" stroke-width="${num(outline.widthRatio * CANONICAL_SIZE)}"` +
-      ` stroke-opacity="${num(outline.opacity)}" stroke-linejoin="round" paint-order="stroke"`
-    : ''
+  let outlineAttrs = ''
+  if (outline) {
+    const s = outlineStroke(outline)
+    outlineAttrs =
+      ` stroke="${s.color}" stroke-width="${num(s.width)}"` +
+      ` stroke-opacity="${num(s.opacity)}" stroke-linejoin="round" paint-order="stroke"`
+  }
 
   const attributes: Record<string, string | number> = {
     xmlns: 'http://www.w3.org/2000/svg',
@@ -174,7 +194,7 @@ export function buildGlyphSvgPieces(
     attributes,
     clipId,
     defs,
-    backgroundRect: opts.background ? `<rect ${FULL_RECT} fill="${opts.background}"/>` : '',
+    backgroundRect: opts.background ? `<rect ${FULL_RECT} fill="${escapeXml(opts.background)}"/>` : '',
     backdropRect: `<rect ${FULL_RECT} fill="${palette.backdrop}"/>`,
     washRect: `<rect ${FULL_RECT} fill="url(#${washId})"/>`,
     flareRects: flareIds.map((id) => `<rect ${FULL_RECT} fill="url(#${id})"/>`).join(''),

@@ -60,6 +60,13 @@ export function isSupportedVersion(version: number): boolean {
   return Object.prototype.hasOwnProperty.call(VERSION_TABLES, version)
 }
 
+/** The published mapping versions, ascending. */
+export function supportedVersions(): number[] {
+  return Object.keys(VERSION_TABLES)
+    .map(Number)
+    .sort((a, b) => a - b)
+}
+
 /** Fetch a version's frozen tables, or throw a clear error for an unknown one. */
 export function getVersionTable(version: MappingVersion): VersionTable {
   const table = VERSION_TABLES[version]

@@ -42,10 +42,13 @@ function extend(b: Bounds, x: number, y: number): void {
 const NUM = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g
 
 /**
- * Compute a bounding box for an SVG path `d`. Includes bezier control points
- * (a safe superset of the true curve bounds — the glyph is never clipped). Only
- * the commands present in the author art are needed (M/L/H/V/C/Z, absolute), but
- * relative variants and Q/S/T/A are handled defensively.
+ * Compute a bounding box for an SVG path `d`. For the commands in the author art
+ * (M/L/H/V/C/Z, absolute) it includes bezier control points — a safe superset of
+ * the true curve bounds, so the glyph is never clipped. Relative variants and
+ * Q/S/T are handled defensively; A (elliptical arc) currently extends by the
+ * endpoint only, which is NOT a guaranteed superset for a bulging arc — none of
+ * the shipped letterforms use arcs, so add true arc-extrema bounds before
+ * introducing an arc-based glyph.
  */
 function pathBounds(d: string): Bounds {
   const b: Bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }

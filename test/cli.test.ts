@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { generate, parseCli, outputHash, run, type CliOptions } from '../src/cli/index'
@@ -29,34 +29,57 @@ describe('parseCli — argument handling', () => {
   it('parses a single seed with defaults', () => {
     const p = parseCli(['Jordan'])
     expect(p.kind).toBe('generate')
+    if (p.kind !== 'generate') throw new Error('expected generate')
     expect(p.seeds).toEqual(['Jordan'])
-    expect(p.options?.shape).toBe('squircle')
-    expect(p.options?.size).toBe(128)
-    expect(p.options?.format).toBe('svg')
+    expect(p.options.shape).toBe('squircle')
+    expect(p.options.size).toBe(128)
+    expect(p.options.format).toBe('svg')
     expect(p.batch).toBe(false)
   })
 
   it('parses options and a batch from stdin', () => {
     const p = parseCli(['--shape', 'circle', '--format', 'both', '--size', '64', '-o', 'out'], () => 'a\nb\nc\n')
     expect(p.kind).toBe('generate')
+    if (p.kind !== 'generate') throw new Error('expected generate')
     expect(p.seeds).toEqual(['a', 'b', 'c'])
-    expect(p.options?.shape).toBe('circle')
-    expect(p.options?.format).toBe('both')
-    expect(p.options?.size).toBe(64)
+    expect(p.options.shape).toBe('circle')
+    expect(p.options.format).toBe('both')
+    expect(p.options.size).toBe(64)
     expect(p.batch).toBe(true)
-    expect(p.options?.manifestPath).toBe(join('out', 'manifest.json'))
+    expect(p.options.manifestPath).toBe(join('out', 'manifest.json'))
   })
 
   it('rejects invalid options with a clear error', () => {
     expect(parseCli(['x', '--shape', 'triangle']).kind).toBe('error')
     expect(parseCli(['x', '--size', '-4']).kind).toBe('error')
+    expect(parseCli(['x', '--size', '99999']).kind).toBe('error') // over MAX_SIZE
+    expect(parseCli(['x', '--scale', '99']).kind).toBe('error') // over MAX_SCALE
     expect(parseCli(['x', '--format', 'gif']).kind).toBe('error')
     expect(parseCli(['x', '--mapping-version', '99']).kind).toBe('error')
+    expect(parseCli(['x', '--background', 'red']).kind).toBe('error') // non-hex
+    expect(parseCli(['x', '--input', 'f.txt']).kind).toBe('error') // positional + input
   })
 
   it('shows help when given --help or no input', () => {
     expect(parseCli(['--help']).kind).toBe('help')
     expect(parseCli([]).kind).toBe('help')
+  })
+
+  it('reads seeds from an --input file, filtering blank lines', () => {
+    const f = join(dir, 'seeds.txt')
+    writeFileSync(f, 'Ada\nGrace\n\nHopper\n')
+    const p = parseCli(['--input', f])
+    expect(p.kind).toBe('generate')
+    if (p.kind !== 'generate') throw new Error('expected generate')
+    expect(p.seeds).toEqual(['Ada', 'Grace', 'Hopper'])
+    expect(p.batch).toBe(true)
+  })
+
+  it('surfaces a clear IO error for an unreadable --input file', () => {
+    const p = parseCli(['--input', join(dir, 'nope.txt')])
+    expect(p.kind).toBe('error')
+    if (p.kind !== 'error') throw new Error('expected error')
+    expect(p.message).toContain('cannot read --input')
   })
 })
 
@@ -127,6 +150,12 @@ describe('generate — PNG output (R16)', () => {
       rmSync(a, { recursive: true, force: true })
       rmSync(b, { recursive: true, force: true })
     }
+  }, 30000)
+
+  it('clamps a degenerate pixel size (size*scale rounds to 0) to at least 1px', async () => {
+    const res = await generate(['x'], opts({ size: 1, scale: 0.4, format: 'png' }))
+    const png = readFileSync(join(dir, res.entries[0]!.files.png!))
+    expect(png.readUInt32BE(16)).toBeGreaterThanOrEqual(1) // IHDR width, never 0
   }, 30000)
 
   it('format "both" writes an svg and a png sharing the base name', async () => {

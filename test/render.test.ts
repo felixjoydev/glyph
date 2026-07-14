@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderGlyphSvg, renderGlyph, serializeGlyph } from '../src/core/render'
+import { deriveGlyph } from '../src/core/seed'
+import { buildPalette } from '../src/core/palette'
 
 const SVG_OPEN = /^<svg /
 
@@ -63,6 +65,56 @@ describe('renderGlyphSvg — placeholder (AE7, R18)', () => {
     expect(renderGlyphSvg({ seed: '   ', idPrefix: 'p' })).toBe(empty)
     expect(renderGlyphSvg({ seed: null, idPrefix: 'p' })).toBe(empty)
     expect(empty).toMatch(SVG_OPEN)
+  })
+
+  it('non-Latin and letterless seeds render the same placeholder SVG through the full render', () => {
+    const placeholder = renderGlyphSvg({ seed: '', idPrefix: 'p' })
+    for (const seed of ['你好', '123', '!!!', '   ', '·–·']) {
+      expect(renderGlyphSvg({ seed, idPrefix: 'p' }), seed).toBe(placeholder)
+    }
+    // ...but a letter after non-letters is NOT the placeholder
+    expect(renderGlyphSvg({ seed: '123a', idPrefix: 'p' })).not.toBe(placeholder)
+  })
+})
+
+describe('renderGlyphSvg — outline serialization (R7, AE3)', () => {
+  it('serializes the low-contrast outline as a paint-order stroke on the mark group', () => {
+    // Find a seed whose palette earns an outline, then assert the stroke reaches the SVG.
+    let paleSeed: string | undefined
+    for (let i = 0; i < 500 && !paleSeed; i++) {
+      const d = deriveGlyph(`outline-${i}`)
+      if (!d.isPlaceholder && buildPalette(d.gradient).outline) paleSeed = `outline-${i}`
+    }
+    expect(paleSeed, 'expected at least one outlined palette in 500 seeds').toBeDefined()
+    const svg = renderGlyphSvg({ seed: paleSeed!, idPrefix: 'o' })
+    expect(svg).toContain('paint-order="stroke"')
+    expect(svg).toMatch(/stroke-width="[\d.]+"/)
+    expect(svg).toMatch(/stroke-opacity="[\d.]+"/)
+  })
+
+  it('a deep, legible palette renders no outline stroke on the mark', () => {
+    let deepSeed: string | undefined
+    for (let i = 0; i < 500 && !deepSeed; i++) {
+      const d = deriveGlyph(`deep-${i}`)
+      if (!d.isPlaceholder && !buildPalette(d.gradient).outline) deepSeed = `deep-${i}`
+    }
+    expect(deepSeed, 'expected at least one non-outlined palette in 500 seeds').toBeDefined()
+    expect(renderGlyphSvg({ seed: deepSeed!, idPrefix: 'o' })).not.toContain('paint-order="stroke"')
+  })
+})
+
+describe('renderGlyphSvg — background is XML-escaped (injection safety)', () => {
+  it('escapes an attribute-breaking background rather than emitting raw markup', () => {
+    const svg = renderGlyphSvg({ seed: 'x', idPrefix: 'b', background: '#000"><script>alert(1)</script>' })
+    expect(svg).not.toContain('<script>')
+    expect(svg).toContain('&quot;') // the injected quote is escaped
+    expect(svg).toContain('&lt;script&gt;')
+  })
+
+  it('passes a normal hex background through unchanged', () => {
+    expect(renderGlyphSvg({ seed: 'x', idPrefix: 'b', background: '#abcdef' })).toContain(
+      'fill="#abcdef"',
+    )
   })
 })
 

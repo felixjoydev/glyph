@@ -17,7 +17,7 @@
  */
 
 import type { GradientParams } from './types'
-import { apcaLc, mixOklch, oklchToHex, oklchToSrgb, WHITE, type OklchColor } from './oklch'
+import { apcaLc, oklchToHex, oklchToSrgb, WHITE, type OklchColor } from './oklch'
 
 /** APCA Lc magnitude the white mark targets against its background (R7). */
 export const LEGIBILITY_FLOOR_LC = 60

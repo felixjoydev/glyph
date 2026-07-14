@@ -50,4 +50,4 @@ export function useGlyphDefaults(): GlyphDefaults {
   return useContext(GlyphContext)
 }
 
-export { GlyphContext, DEFAULTS as GLYPH_DEFAULTS }
+export { DEFAULTS as GLYPH_DEFAULTS }

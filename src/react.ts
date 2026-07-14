@@ -17,4 +17,5 @@ export { AnimatedGlyph } from './react/AnimatedGlyph'
 export type { AnimatedGlyphProps } from './react/AnimatedGlyph'
 export { resolveMotion, usePrefersReducedMotion, useGlyphMotion } from './react/useGlyphMotion'
 export type { GlyphContextMode, EffectiveMotion, GlyphMotion } from './react/useGlyphMotion'
-export { buildGooFilter, gooFilterId, GOO_MORPH_MS, GOO_SWAP_MS, GOO_MAX_SPREAD } from './react/goo'
+// Goo-morph internals (buildGooFilter, GOO_* timings) stay module-private; they
+// are implementation details of <AnimatedGlyph>, not public API.

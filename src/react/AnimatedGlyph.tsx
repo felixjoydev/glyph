@@ -20,7 +20,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { deriveGlyph } from '../core/seed'
 import { composeGlyph } from '../core/compose'
-import { buildGlyphSvgPieces } from '../core/render'
+import { buildGlyphSvgPieces, outlineStroke } from '../core/render'
 import { renderEyeShape } from '../assets/eyes'
 import { CANONICAL_SIZE } from '../core/geometry'
 import type { GlyphDescriptor, Shape } from '../core/types'
@@ -28,7 +28,7 @@ import { Glyph, type GlyphProps } from './Glyph'
 import { useGlyphDefaults, type GlyphMode } from './GlyphProvider'
 import { useGlyphMotion, type GlyphContextMode } from './useGlyphMotion'
 import { GLYPH_CLASS, GLYPH_MOTION_CSS } from './motion-css'
-import { buildGooFilter, gooFilterId, GOO_MORPH_MS, GOO_SWAP_MS } from './goo'
+import { buildGooFilter, GOO_MORPH_MS, GOO_SWAP_MS } from './goo'
 
 /** Props for {@link AnimatedGlyph}. */
 export interface AnimatedGlyphProps extends GlyphProps {
@@ -70,7 +70,12 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
     }
     const letterChanged = prev.letter !== descriptor.letter
     const eyeChanged = !letterChanged && prev.eyeVariant !== descriptor.eyeVariant
-    if (!letterChanged && !eyeChanged) return // gradient-only: the living gradient handles it
+    if (!letterChanged && !eyeChanged) {
+      // Gradient-only change (the living gradient handles it) or a mode flip:
+      // settle any in-flight transition so a stale goo/morph never strands.
+      setTx(null)
+      return
+    }
 
     const id = (counterRef.current += 1)
     setTx({ kind: letterChanged ? 'morph' : 'swap', id, from: prev })
@@ -119,9 +124,9 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
 
   const outlineProps = outline
     ? {
-        stroke: outline.color,
-        strokeWidth: outline.widthRatio * CANONICAL_SIZE,
-        strokeOpacity: outline.opacity,
+        stroke: outlineStroke(outline).color,
+        strokeWidth: outlineStroke(outline).width,
+        strokeOpacity: outlineStroke(outline).opacity,
         strokeLinejoin: 'round' as const,
         paintOrder: 'stroke' as const,
       }
@@ -129,7 +134,9 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
 
   const morphing = tx?.kind === 'morph'
   const swapping = tx?.kind === 'swap'
-  const gooId = gooFilterId(prefix)
+  // Derive the goo id from the already-sanitized clip id so a caller-supplied
+  // idPrefix can't inject markup through the goo filter def.
+  const gooId = `${pieces.clipId.replace(/-clip$/, '')}-goo`
   const fromScene = morphing ? composeGlyph(tx.from, { shape: resolvedShape }) : null
 
   const eyeGroups = (swap: boolean): ReactNode =>

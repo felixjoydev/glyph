@@ -7,5 +7,5 @@
  */
 
 export { run, generate, parseCli, outputHash } from './cli/index'
-export type { CliOptions, GenerateResult, ManifestEntry, ParsedCli } from './cli/index'
+export type { CliOptions, GenerateResult, ManifestEntry, ParsedCli, Format } from './cli/index'
 export { rasterizeToPng } from './cli/raster'
