@@ -1,0 +1,109 @@
+{
+  "note": "Golden determinism corpus. Provisional until final art lands. Regenerate with `npm run corpus:build`.",
+  "mappingVersion": 1,
+  "idPrefix": "glyph",
+  "size": 128,
+  "provisional": true,
+  "png": {
+    "platform": "darwin-arm64",
+    "resvgVersion": "2.6.2"
+  },
+  "entries": [
+    {
+      "seed": "John Smith",
+      "shape": "squircle",
+      "svgSha256": "f81ac24bac5fa0b6be234d8359e7933b0ec32ddc581eb60f2ee3ad708d1d2772",
+      "pngSha256": "567d590533ad85a7dc92a4c7531eeed988ee1973e1ac814ec9c4ea7a1fc7cc34"
+    },
+    {
+      "seed": "John Doe",
+      "shape": "circle",
+      "svgSha256": "64d5482155ab54613e4043e385117509884bae6ced773a1ea4d8dfe4d5cfac61",
+      "pngSha256": "95875349de8278d94b6f5cfa6322903b7a3608df0368cffb1f5a312f61f1343d"
+    },
+    {
+      "seed": "jane@example.com",
+      "shape": "square",
+      "svgSha256": "0080558ed665b62c7f98dde98c39adbe3907e6bb69dba2ef88009736eb74bef3",
+      "pngSha256": "8798e8f8aee612e9394ba9aa1a388f62ddf08e87b32222d3326b23d5bf8624c3"
+    },
+    {
+      "seed": "550e8400-e29b-41d4-a716-446655440000",
+      "shape": "rounded",
+      "svgSha256": "11f407b8873e80f65e20fba91d020cc64290da979d36a5f0ac9579c526644399",
+      "pngSha256": "b1ef3804ab7a3266ffe65e94fdd39cf30ed5610a49e34e1e3c7c51b69eb32d0f"
+    },
+    {
+      "seed": "Zoe",
+      "shape": "squircle",
+      "svgSha256": "91db5d939517a723d2cf3364beefafd3658655b6dff5b84461eadf9bb4360862",
+      "pngSha256": "4a53ba2e59363eb83f964932e37a9a78f82ecc7db74a1ae2305bc37945679041"
+    },
+    {
+      "seed": "Aaron",
+      "shape": "circle",
+      "svgSha256": "862a169685e2b565167434b4f9bb27ddd8dde9b3fd0124ab0440c0845a3f39cc",
+      "pngSha256": "b9636a05214cd48be5e207896f138d1cdf12183bff26fc7b0578789e46d9d75b"
+    },
+    {
+      "seed": "Aaliyah",
+      "shape": "circle",
+      "svgSha256": "42c57785de762c8f16620a86dd79f3fdecf8820226fb6854b47039e7d29131db",
+      "pngSha256": "5d434703915f9277f8f5dba94829d4cdd3af636fa1648f2646d9411bf6408165"
+    },
+    {
+      "seed": "Wendell",
+      "shape": "square",
+      "svgSha256": "fdc3336d31b12e2164be09b320f05d41a9f90dce94d185db310f2f6b718e6575",
+      "pngSha256": "0ed3b0c4bbc423df45cd7fd9a922d2833ba581373f7c8e33a646f482b832be7a"
+    },
+    {
+      "seed": "Ángel",
+      "shape": "squircle",
+      "svgSha256": "3bd713327f48749ad406cf11875a98f2d25d82e9b0e0a4f83595098620bb63ca",
+      "pngSha256": "e2319d9e16584f566de07ae4b5da1ef4d4d3c3f55b211483eaf049c860591db8"
+    },
+    {
+      "seed": "Éric",
+      "shape": "circle",
+      "svgSha256": "b11783492da64a7a6a2c3f7ee0883250a790b6b24c64980bcc7b0f899bd865e0",
+      "pngSha256": "9a48d187301ec1a3fb257e46ad1d6844239f85e1eea5121ef5b88e8ce3e1180f"
+    },
+    {
+      "seed": "Priya Kumar",
+      "shape": "squircle",
+      "svgSha256": "def65361a33e4044e086adaa1794be07f1ea8a029a91b6c679b12e39403628fd",
+      "pngSha256": "1324c005df1dfa3a657ee5ddd5b24239afe75ca9bb3797249f4f07975d4ac35a"
+    },
+    {
+      "seed": "",
+      "shape": "squircle",
+      "svgSha256": "4ef681c37db1e987fa91af2d9f3e8cf4699b097b311b52ee31019f091b49e976",
+      "pngSha256": "1bdb5123b9d2569d1a339f20ce3b2e835ae54ee91dca512ccfedf89e157490f9"
+    },
+    {
+      "seed": "   ",
+      "shape": "circle",
+      "svgSha256": "f5d85a8ae34e48d8e486297097543a364a24daf613f807082f4b63d979b0f9c7",
+      "pngSha256": "1d8168bbeca9358f3c96d09a43dc7b374d09d3abd95e4dcf6a7493331f67a396"
+    },
+    {
+      "seed": "你好",
+      "shape": "squircle",
+      "svgSha256": "4ef681c37db1e987fa91af2d9f3e8cf4699b097b311b52ee31019f091b49e976",
+      "pngSha256": "1bdb5123b9d2569d1a339f20ce3b2e835ae54ee91dca512ccfedf89e157490f9"
+    },
+    {
+      "seed": "123",
+      "shape": "square",
+      "svgSha256": "8dc096d4a877013807d7be605e1c518830e8126e9fcfbb90092d0e3c260016e3",
+      "pngSha256": "762739c21130c73e1e3f9bf13510e865a6a54374f411927e5f2d364f7cf8d345"
+    },
+    {
+      "seed": "123a",
+      "shape": "rounded",
+      "svgSha256": "3e2bd4abc6a70249e5e0f620419ff44a85b858cb367f6d8a702df727cdffc924",
+      "pngSha256": "b1f8fd50b0601c3124a287e09b389e02cc2849de135e5d4d389bbe8a3e7efa6d"
+    }
+  ]
+}

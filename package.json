@@ -71,11 +71,13 @@
   "scripts": {
     "build": "tsup",
     "build:assets": "tsx scripts/build-assets.ts",
+    "corpus:build": "tsx scripts/build-corpus.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:package": "npm run build && publint && attw --pack .",
-    "prepublishOnly": "npm run build && npm run test && npm run lint:package"
+    "ci": "npm run typecheck && npm run lint:package && npm run test",
+    "prepublishOnly": "npm run ci"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
