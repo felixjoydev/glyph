@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+.vitest/
+
+# Packaging
+*.tgz
+
+# OS / editor cruft
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# CLI scratch output (used by tests / examples)
+/out/
