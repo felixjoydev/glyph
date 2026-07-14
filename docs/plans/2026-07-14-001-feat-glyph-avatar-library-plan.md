@@ -1,7 +1,7 @@
 ---
 title: "feat: Glyph deterministic letter-creature avatar library"
 type: feat
-status: active
+status: completed
 date: 2026-07-14
 origin: docs/brainstorms/2026-07-14-glyph-avatar-generator-requirements.md
 ---
