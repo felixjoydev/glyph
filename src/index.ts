@@ -23,5 +23,15 @@ export {
 export type { VersionTable } from './core/version'
 export type { GlyphDescriptor, GradientParams, MappingVersion, Shape } from './core/types'
 
+// Palette engine (U3)
+export { buildPalette, LEGIBILITY_FLOOR_LC } from './core/palette'
+export type {
+  Palette,
+  PaletteStop,
+  LinearWash,
+  RadialFlare,
+  OutlineTreatment,
+} from './core/palette'
+
 /** Package identity, surfaced for debugging and version pinning. */
 export const GLYPH_PACKAGE_NAME = 'glyph'
