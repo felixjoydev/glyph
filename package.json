@@ -1,8 +1,16 @@
 {
   "name": "glyphkin",
-  "version": "0.1.0",
-  "description": "Deterministic letter-creature avatar library: a seed becomes a white first-initial + eyes on a soft flare gradient. Static by default, animation opt-in.",
+  "version": "0.1.1",
+  "description": "Deterministic letter-creature avatars: a seed becomes an initial + eyes on a soft, legible gradient. Framework-agnostic core, React components, and CLI. Brand colors, animation, and image fallback are opt-in.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/felixjoydev/glyphkin.git"
+  },
+  "homepage": "https://github.com/felixjoydev/glyphkin#readme",
+  "bugs": {
+    "url": "https://github.com/felixjoydev/glyphkin/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "keywords": [
