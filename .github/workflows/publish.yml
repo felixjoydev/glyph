@@ -1,0 +1,49 @@
+name: Publish
+
+# Auto-publish glyphkin to npm when a version tag (vX.Y.Z) is pushed.
+# Release flow:  npm version patch|minor|major  →  git push --follow-tags
+# One-time setup: add an npm "Automation" access token as the repo secret NPM_TOKEN
+# (Settings → Secrets and variables → Actions). Automation tokens bypass 2FA, which
+# CI can't perform interactively.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: {} # allow a manual run from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Idempotent: never fail a run just because this version is already on npm.
+      - name: Check if this version is already published
+        id: check
+        run: |
+          PKG="$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")"
+          if npm view "$PKG" version >/dev/null 2>&1; then
+            echo "already \"$PKG\" is on npm — skipping publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # `npm publish` runs prepublishOnly (typecheck + build + publint + attw + tests).
+      - name: Publish to npm
+        if: steps.check.outputs.skip == 'false'
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
