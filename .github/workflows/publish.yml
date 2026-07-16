@@ -2,9 +2,12 @@ name: Publish
 
 # Auto-publish glyphkin to npm when a version tag (vX.Y.Z) is pushed.
 # Release flow:  npm version patch|minor|major  →  git push --follow-tags
-# One-time setup: add an npm "Automation" access token as the repo secret NPM_TOKEN
-# (Settings → Secrets and variables → Actions). Automation tokens bypass 2FA, which
-# CI can't perform interactively.
+#
+# Auth: the repo secret NPM_TOKEN holds an npm token with "Bypass 2FA" enabled
+# (CI can't do the passkey interactively).
+# CURRENT TOKEN: granular, 90-day expiry — created 2026-07-16, EXPIRES ~2026-10-14.
+# Before then, generate a new npm token and update the NPM_TOKEN secret
+# (Settings → Secrets and variables → Actions), or auto-publish will start failing.
 
 on:
   push:
