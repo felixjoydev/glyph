@@ -38,9 +38,10 @@ const V1_EYES: readonly string[] = Object.freeze([
   'wide', // broad, alert
   'dot', // small pinpoints
   'sleepy', // half-lidded
-  'arched', // upward happy arcs (^ ^)
-  'ring', // hollow donut eyes
+  'arched', // bold upward arcs (⌒ ⌒)
+  'smile', // happy filled smiles (◡ ◡)
   'cross', // X X
+  'keen', // solid domes (◠ ◠) — vertical flip of sleepy
 ])
 
 /** The immutable per-version tables. Keyed by mapping version number. */
@@ -72,7 +73,7 @@ export function getVersionTable(version: MappingVersion): VersionTable {
   const table = VERSION_TABLES[version]
   if (table === undefined) {
     throw new RangeError(
-      `glyph: unknown mapping version ${String(version)} (supported: ${Object.keys(VERSION_TABLES).join(', ')})`,
+      `glyphkin: unknown mapping version ${String(version)} (supported: ${Object.keys(VERSION_TABLES).join(', ')})`,
     )
   }
   return table

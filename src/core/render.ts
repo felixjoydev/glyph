@@ -44,6 +44,21 @@ export interface RenderOptions {
   readonly mappingVersion?: MappingVersion
   /** Optional solid background painted behind the shape (e.g. for opaque exports). */
   readonly background?: string
+  /**
+   * Fill the frame with a single flat pastel instead of the flare gradient.
+   * The solid tone is the palette's contrast-targeted core, so the white mark
+   * stays legible. Default `false` (the living flare gradient).
+   */
+  readonly flat?: boolean
+  /**
+   * Brand palette (hex): each seed derives its base hue from one of these, so
+   * avatars stay on-brand yet distinct. Omit for the auto seed-derived colors.
+   */
+  readonly colors?: readonly string[]
+  /** Lock every avatar to a single brand hue (0..360). Overrides `colors`. */
+  readonly hue?: number
+  /** Draw the letter. `false` = face-only (gradient + eyes). Default true. */
+  readonly showInitial?: boolean
 }
 
 /** A rendered glyph split for both string and React (SSR-safe) consumption. */
@@ -139,8 +154,10 @@ export interface GlyphSvgPieces {
   readonly flareRects: string
   /** The center-deepening shade rect. */
   readonly shadeRect: string
-  /** Attributes for the white mark `<g>` (fill + optional outline). */
+  /** Attributes for the mark `<g>` (fill + optional outline). */
   readonly markGroupAttributes: string
+  /** The mark fill color (`#ffffff` for gradient; a dark tonal hue for flat). */
+  readonly markFill: string
   /** The mark `<path>` (letter or placeholder). */
   readonly markPath: string
   /** Eye placement, for building (optionally animated) eye groups. */
@@ -152,9 +169,10 @@ export interface GlyphSvgPieces {
 /** Build the shared SVG pieces + root attributes for a composed scene. */
 export function buildGlyphSvgPieces(
   scene: GlyphScene,
-  opts: { size?: number; label?: string; idPrefix: string; background?: string },
+  opts: { size?: number; label?: string; idPrefix: string; background?: string; flat?: boolean },
 ): GlyphSvgPieces {
   const size = opts.size ?? 128
+  const flat = opts.flat === true
   const p = sanitizeId(opts.idPrefix)
   const { palette, eyes, mark, outline } = scene
 
@@ -163,14 +181,20 @@ export function buildGlyphSvgPieces(
   const shadeId = `${p}-shade`
   const flareIds = palette.flares.map((_, i) => `${p}-flare${i}`)
 
-  const defs =
-    `<clipPath id="${clipId}">${shapeClip(scene.shape, CANONICAL_SIZE)}</clipPath>` +
-    linearDefs(washId, palette.wash) +
-    palette.flares.map((f, i) => radialDefs(flareIds[i]!, f)).join('') +
-    radialDefs(shadeId, palette.markShade)
+  // Flat mode paints only the solid backdrop (the palette's core pastel), so the
+  // gradient defs are omitted entirely — just the clip path remains.
+  const defs = flat
+    ? `<clipPath id="${clipId}">${shapeClip(scene.shape, CANONICAL_SIZE)}</clipPath>`
+    : `<clipPath id="${clipId}">${shapeClip(scene.shape, CANONICAL_SIZE)}</clipPath>` +
+      linearDefs(washId, palette.wash) +
+      palette.flares.map((f, i) => radialDefs(flareIds[i]!, f)).join('') +
+      radialDefs(shadeId, palette.markShade)
 
+  // Both variants use a dark tonal mark of the seed hue (deep enough to read on
+  // the light fill/gradient); the outline treatment is only for a white mark.
+  const markFill = flat ? palette.flatMark : palette.gradientMark
   let outlineAttrs = ''
-  if (outline) {
+  if (outline && !flat) {
     const s = outlineStroke(outline)
     outlineAttrs =
       ` stroke="${s.color}" stroke-width="${num(s.width)}"` +
@@ -195,12 +219,15 @@ export function buildGlyphSvgPieces(
     clipId,
     defs,
     backgroundRect: opts.background ? `<rect ${FULL_RECT} fill="${escapeXml(opts.background)}"/>` : '',
-    backdropRect: `<rect ${FULL_RECT} fill="${palette.backdrop}"/>`,
-    washRect: `<rect ${FULL_RECT} fill="url(#${washId})"/>`,
-    flareRects: flareIds.map((id) => `<rect ${FULL_RECT} fill="url(#${id})"/>`).join(''),
-    shadeRect: `<rect ${FULL_RECT} fill="url(#${shadeId})"/>`,
-    markGroupAttributes: ` fill="#ffffff"${outlineAttrs}`,
-    markPath: `<path d="${mark.path}" transform="${mark.transform}" fill-rule="${mark.fillRule}"/>`,
+    backdropRect: `<rect ${FULL_RECT} fill="${flat ? palette.flatFill : palette.backdrop}"/>`,
+    washRect: flat ? '' : `<rect ${FULL_RECT} fill="url(#${washId})"/>`,
+    flareRects: flat ? '' : flareIds.map((id) => `<rect ${FULL_RECT} fill="url(#${id})"/>`).join(''),
+    shadeRect: flat ? '' : `<rect ${FULL_RECT} fill="url(#${shadeId})"/>`,
+    markGroupAttributes: ` fill="${markFill}"${outlineAttrs}`,
+    markFill,
+    markPath: scene.showInitial
+      ? `<path d="${mark.path}" transform="${mark.transform}" fill-rule="${mark.fillRule}"/>`
+      : '',
     eyes,
     title: opts.label ? `<title>${escapeXml(opts.label)}</title>` : '',
   }
@@ -209,7 +236,7 @@ export function buildGlyphSvgPieces(
 /** Build the inner markup + root attributes for a composed scene (static frame). */
 export function renderScene(
   scene: GlyphScene,
-  opts: { size?: number; label?: string; idPrefix: string; background?: string },
+  opts: { size?: number; label?: string; idPrefix: string; background?: string; flat?: boolean },
 ): RenderedGlyph {
   const pieces = buildGlyphSvgPieces(scene, opts)
   const eyePair =
@@ -245,17 +272,31 @@ export function serializeGlyph(rendered: RenderedGlyph): string {
  */
 export function renderGlyph(opts: RenderOptions): RenderedGlyph {
   const descriptor = deriveGlyph(opts.seed, opts.mappingVersion ?? MAPPING_VERSION)
-  const scene = composeGlyph(descriptor, { shape: opts.shape })
+  const scene = composeGlyph(descriptor, {
+    shape: opts.shape,
+    colors: opts.colors,
+    hue: opts.hue,
+    showInitial: opts.showInitial,
+  })
   const idPrefix = opts.idPrefix ?? `glyph-${descriptor.hash.toString(36)}`
   return renderScene(scene, {
     size: opts.size,
     label: opts.label,
     idPrefix,
     background: opts.background,
+    flat: opts.flat,
   })
 }
 
 /** Resolve a seed and render its canonical static frame to a full SVG string. */
 export function renderGlyphSvg(opts: RenderOptions): string {
   return serializeGlyph(renderGlyph(opts))
+}
+
+/**
+ * Render a seed to a `data:image/svg+xml,…` URI for direct use in `<img src>` or
+ * CSS `url()`. UTF-8 percent-encoded (not base64) so it stays small and readable.
+ */
+export function glyphDataUri(opts: RenderOptions): string {
+  return `data:image/svg+xml,${encodeURIComponent(renderGlyphSvg(opts))}`
 }

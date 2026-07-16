@@ -1,4 +1,4 @@
-# Glyph
+# Glyphkin
 
 **Deterministic letter-creature avatars.** A seed — a name, email, or id — becomes
 a white first-initial and a pair of eyes (a little character) on a soft, glowing
@@ -15,7 +15,7 @@ letter-morph, and a living gradient — by flipping one flag.
 ## Install
 
 ```sh
-npm install glyph
+npm install glyphkin
 ```
 
 `react` / `react-dom` are optional peers (only needed for the `./react` wrapper).
@@ -23,29 +23,29 @@ npm install glyph
 
 ## Three surfaces
 
-Glyph is one package with three subpath entries:
+Glyphkin is one package with three subpath entries:
 
 | Import | What it is |
 | --- | --- |
-| `glyph` | The framework-agnostic **core**. Turns a seed into a deterministic static SVG string. Zero runtime dependencies. |
-| `glyph/react` | A **React** wrapper: a server-safe `<Glyph>`, a `<GlyphProvider>` default, and an opt-in `"use client"` `<AnimatedGlyph>`. |
-| `glyph/cli` | A **batch CLI** (`glyph`): one or many seeds → deterministic SVG/PNG files. |
+| `glyphkin` | The framework-agnostic **core**. Turns a seed into a deterministic static SVG string. Zero runtime dependencies. |
+| `glyphkin/react` | A **React** wrapper: a server-safe `<Glyph>`, a `<GlyphProvider>` default, and an opt-in `"use client"` `<AnimatedGlyph>`. |
+| `glyphkin/cli` | A **batch CLI** (`glyphkin`): one or many seeds → deterministic SVG/PNG files. |
 
 ```ts
-import { renderGlyphSvg } from 'glyph'
+import { renderGlyphSvg } from 'glyphkin'
 
 const svg = renderGlyphSvg({ seed: 'John Smith', shape: 'squircle', size: 128 })
 ```
 
 ```tsx
-import { Glyph } from 'glyph/react'
+import { Glyph } from 'glyphkin/react'
 
 <Glyph seed="john@example.com" shape="circle" label="John Smith" />
 ```
 
 ```sh
-npx glyph "John Smith" --shape squircle --format both -o ./avatars
-cat guests.txt | npx glyph --format png -o ./avatars   # batch, one seed per line
+npx glyphkin "John Smith" --shape squircle --format both -o ./avatars
+cat guests.txt | npx glyphkin --format png -o ./avatars   # batch, one seed per line
 ```
 
 ## Static vs. animated
@@ -76,6 +76,83 @@ and size; and browse a gallery of sample seeds.
 `circle` · `square` · `squircle` (default) · `rounded`. The derived identity
 (letter, eyes, gradient) is **shape-independent** — only the frame and the amount
 of visible gradient change, so a person looks the same everywhere.
+
+## Customization
+
+Everything below is **optional and additive** — omit it and you get the default
+seed-derived look, unchanged.
+
+**Fill** — gradient (default) or a flat pastel:
+
+```tsx
+<Glyph seed="ada@corp.com" flat />
+```
+
+**Face-only** — hide the initial, keep the gradient + eyes:
+
+```tsx
+<Glyph seed="ada@corp.com" showInitial={false} />
+```
+
+**Custom colors (brand theming)** — pass your brand palette (or lock a single
+hue). Each seed still derives a *distinct, deterministic* avatar, but from your
+colors instead of the full spectrum; the dark mark's contrast is re-solved so it
+stays legible.
+
+```tsx
+import { Glyph } from 'glyphkin/react'
+import { PRESET_PALETTES } from 'glyphkin'
+
+<Glyph seed="ada" colors={['#0d9488', '#14b8a6', '#5eead4']} />  // brand palette
+<Glyph seed="ada" hue={210} />                                   // single-hue lock
+<Glyph seed="ada" colors={PRESET_PALETTES.ocean} />              // a built-in preset
+```
+
+Built-in presets: `sunset` · `ocean` · `forest` · `berry` · `candy`.
+
+**App-wide theming** — set it once on the provider and every avatar inherits it
+(individual instances can still override):
+
+```tsx
+<GlyphProvider colors={brandPalette}>
+  <App />
+</GlyphProvider>
+```
+
+**Image with generated fallback** — the "show the photo, else a generated avatar"
+pattern in one component:
+
+```tsx
+import { GlyphAvatar } from 'glyphkin/react'
+
+<GlyphAvatar src={user.photoUrl} name={user.name} size={40} />
+```
+
+`src` renders when it loads; on a missing or broken image it falls back to the
+deterministic avatar for `name`. All the usual props (`shape`, `colors`, `flat`, …)
+are forwarded to the fallback.
+
+**`<img>` / CSS / no React** — get a data URI or a server endpoint:
+
+```ts
+import { glyphDataUri, renderGlyphSvg } from 'glyphkin'
+
+<img src={glyphDataUri({ seed: user.email, size: 64 })} />
+```
+
+```ts
+// Next.js route handler: app/avatar/[seed]/route.ts
+import { renderGlyphSvg } from 'glyphkin'
+
+export function GET(_req: Request, { params }: { params: { seed: string } }) {
+  const svg = renderGlyphSvg({ seed: params.seed, size: 128 })
+  return new Response(svg, {
+    headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=31536000, immutable' },
+  })
+}
+```
+
+The CLI mirrors these: `--flat`, `--colors #2a9d8f,#e9c46a`, `--hue 210`, `--no-initial`.
 
 ## Versioning (`MAPPING_VERSION`)
 

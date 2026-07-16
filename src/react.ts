@@ -9,6 +9,8 @@
 // Static wrapper + provider (U6)
 export { Glyph } from './react/Glyph'
 export type { GlyphProps } from './react/Glyph'
+export { GlyphAvatar } from './react/GlyphAvatar'
+export type { GlyphAvatarProps } from './react/GlyphAvatar'
 export { GlyphProvider, useGlyphDefaults, GLYPH_DEFAULTS } from './react/GlyphProvider'
 export type { GlyphProviderProps, GlyphDefaults, GlyphMode } from './react/GlyphProvider'
 

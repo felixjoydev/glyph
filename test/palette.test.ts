@@ -14,6 +14,11 @@ import type { GradientParams } from '../src/core/types'
 
 const HEX6 = /^#[0-9a-f]{6}$/
 
+// The mark is a large, bold glyph, so APCA's large/bold floor (~45 Lc) applies,
+// not the 60 body-text floor. The dark-tonal palette guarantees ≥ ~56 Lc; guard
+// a touch below that so a regression that washes a mark out still trips.
+const LARGE_MARK_FLOOR_LC = 52
+
 function params(over: Partial<GradientParams> = {}): GradientParams {
   return { hue: 0.5, hueSpread: 0.3, chroma: 0.5, lightness: 0.4, angle: 0.25, variant: 0.2, ...over }
 }
@@ -105,9 +110,9 @@ describe('buildPalette — structure & determinism', () => {
     }
   })
 
-  it('adds a second flare only for high-variant seeds', () => {
-    expect(buildPalette(params({ variant: 0.1 })).flares).toHaveLength(1)
-    expect(buildPalette(params({ variant: 0.9 })).flares).toHaveLength(2)
+  it('adds a third accent flare only for high-variant seeds', () => {
+    expect(buildPalette(params({ variant: 0.1 })).flares).toHaveLength(2)
+    expect(buildPalette(params({ variant: 0.9 })).flares).toHaveLength(3)
   })
 
   it('keeps radial flare centers inside the tile', () => {
@@ -122,11 +127,10 @@ describe('buildPalette — structure & determinism', () => {
   })
 })
 
-describe('buildPalette — white-mark legibility (R7, AE3)', () => {
-  it('AE3/R7: the white mark stays legible over the pool for every seed', () => {
-    // The milk-and-pool palette seats the mark on a controlled pool core, so it
-    // is legible by construction; the outline is a backstop that rarely fires.
-    // The guarantee is: legible tone OR an outline is applied — never a wash-out.
+describe('buildPalette — dark tonal mark legibility', () => {
+  it('the gradient mark stays legible over the base tone for every seed extreme', () => {
+    // Both variants seat a dark, same-hue mark on a light fill; its lightness is
+    // contrast-solved, so it reads by construction (no white-mark outline).
     for (const over of [
       { lightness: 0, chroma: 0 },
       { lightness: 1, chroma: 1 },
@@ -134,24 +138,16 @@ describe('buildPalette — white-mark legibility (R7, AE3)', () => {
       { lightness: 0.97, chroma: 0.2 },
     ]) {
       const p = buildPalette(params(over))
-      const legible = Math.abs(p.markContrastLc) >= LEGIBILITY_FLOOR_LC || p.outline !== null
-      expect(legible, JSON.stringify(over)).toBe(true)
+      expect(Math.abs(p.markContrastLc), JSON.stringify(over)).toBeGreaterThanOrEqual(LARGE_MARK_FLOOR_LC)
     }
   })
 
-  it('when the outline backstop fires, it is a well-formed low-contrast treatment', () => {
-    // Construct the branch directly: a background lighter than the palette ever
-    // produces would trip the outline; assert its shape when it exists.
-    const p = buildPalette(params({ lightness: 1, chroma: 0.1 }))
-    if (p.outline) {
-      expect(p.outline.color).toMatch(HEX6)
-      expect(p.outline.opacity).toBeGreaterThan(0)
-      expect(p.outline.opacity).toBeLessThanOrEqual(1)
-      expect(p.outline.widthRatio).toBeGreaterThan(0)
-    } else {
-      // No outline means the palette already cleared the legibility floor.
-      expect(Math.abs(p.markContrastLc)).toBeGreaterThanOrEqual(LEGIBILITY_FLOOR_LC)
-    }
+  it('emits dark tonal marks for both variants and no white-mark outline', () => {
+    const p = buildPalette(params())
+    expect(p.gradientMark).toMatch(HEX6)
+    expect(p.flatMark).toMatch(HEX6)
+    expect(p.flatFill).toMatch(HEX6)
+    expect(p.outline).toBeNull()
   })
 })
 
@@ -160,8 +156,7 @@ describe('buildPalette — legibility holds across real seeds', () => {
     for (let i = 0; i < 200; i++) {
       const p = buildPalette(deriveGlyph(`palette-seed-${i}`).gradient)
       for (const s of allStops(p)) expect(s.color, `seed ${i}`).toMatch(HEX6)
-      const legible = Math.abs(p.markContrastLc) >= LEGIBILITY_FLOOR_LC || p.outline !== null
-      expect(legible, `seed ${i} not legible`).toBe(true)
+      expect(Math.abs(p.markContrastLc), `seed ${i} mark not legible`).toBeGreaterThanOrEqual(LARGE_MARK_FLOOR_LC)
     }
   })
 })

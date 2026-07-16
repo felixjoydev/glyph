@@ -16,7 +16,7 @@ export async function rasterizeToPng(svg: string, pixelSize: number): Promise<Ui
     ;({ Resvg } = await import('@resvg/resvg-js'))
   } catch {
     throw new Error(
-      'glyph: PNG output needs the optional dependency "@resvg/resvg-js". Install it with `npm i @resvg/resvg-js`, or use --format svg.',
+      'glyphkin: PNG output needs the optional dependency "@resvg/resvg-js". Install it with `npm i @resvg/resvg-js`, or use --format svg.',
     )
   }
 

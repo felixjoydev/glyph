@@ -1,5 +1,5 @@
 {
-  "name": "glyph",
+  "name": "glyphkin",
   "version": "0.1.0",
   "description": "Deterministic letter-creature avatar library: a seed becomes a white first-initial + eyes on a soft flare gradient. Static by default, animation opt-in.",
   "license": "MIT",
@@ -15,7 +15,7 @@
     "fallback"
   ],
   "bin": {
-    "glyph": "./dist/bin.js"
+    "glyphkin": "./dist/bin.js"
   },
   "exports": {
     ".": {

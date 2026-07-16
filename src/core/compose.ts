@@ -10,7 +10,7 @@
 
 import type { GlyphDescriptor, Shape } from './types'
 import type { Palette } from './palette'
-import { buildPalette, type OutlineTreatment } from './palette'
+import { buildPalette, type ColorOptions, type OutlineTreatment } from './palette'
 import {
   CANONICAL_SIZE,
   SAFE_RADIUS,
@@ -49,12 +49,16 @@ export interface GlyphScene {
   readonly eyes: SceneEyes
   readonly outline: OutlineTreatment | null
   readonly safeRadius: number
+  /** Whether to draw the letter/mark. `false` = face-only (gradient + eyes). */
+  readonly showInitial: boolean
 }
 
 /** Options for composing a scene. */
-export interface ComposeOptions {
+export interface ComposeOptions extends ColorOptions {
   /** Frame shape (default squircle). Identity is unchanged across shapes. */
   readonly shape?: Shape
+  /** Draw the letter/mark. `false` = face-only (gradient + eyes). Default true. */
+  readonly showInitial?: boolean
 }
 
 const DEFAULT_SHAPE: Shape = 'squircle'
@@ -62,7 +66,8 @@ const DEFAULT_SHAPE: Shape = 'squircle'
 /** Compose a descriptor into a placed, shape-independent scene. */
 export function composeGlyph(descriptor: GlyphDescriptor, options: ComposeOptions = {}): GlyphScene {
   const shape = options.shape ?? DEFAULT_SHAPE
-  const palette = buildPalette(descriptor.gradient)
+  const showInitial = options.showInitial !== false
+  const palette = buildPalette(descriptor.gradient, { colors: options.colors, hue: options.hue })
 
   const data = descriptor.letter !== null ? LETTERFORMS[descriptor.letter] : undefined
 
@@ -81,7 +86,9 @@ export function composeGlyph(descriptor: GlyphDescriptor, options: ComposeOption
     authorAnchor = undefined
   }
 
-  const anchor = resolveEyeAnchor(placedBounds, authorAnchor)
+  const placedAnchor = resolveEyeAnchor(placedBounds, authorAnchor)
+  // Face-only: no letter to sit above, so drop the eyes to just above centre.
+  const anchor = showInitial ? placedAnchor : { ...placedAnchor, cx: CANONICAL_SIZE / 2, cy: 46 }
 
   return {
     canonicalSize: CANONICAL_SIZE,
@@ -92,5 +99,6 @@ export function composeGlyph(descriptor: GlyphDescriptor, options: ComposeOption
     eyes: { variant: descriptor.eyeVariant, scale: anchor.scale, centers: eyeCenters(anchor) },
     outline: palette.outline,
     safeRadius: SAFE_RADIUS,
+    showInitial,
   }
 }

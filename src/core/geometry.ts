@@ -32,17 +32,22 @@ export const GOO_HEADROOM: number = SAFE_RADIUS - CONTENT_RADIUS
 // Letter placement box (lower-centered; eyes float in the headroom above).
 // Smaller than the eyes' visual weight would suggest so the letter and the
 // (now larger) eyes read as a balanced pair, with more milk margin around both.
+// LETTER_CENTER_Y is tuned so the eyes+letter cluster is vertically centred in
+// the tile (equal top/bottom padding): the cluster's midpoint works out to
+// LETTER_CENTER_Y − (EYE_GAP + 2·EYE_SCALE)/2, independent of letter height, so
+// setting it to 65 lands that midpoint on the tile centre (50).
 const LETTER_MAX_W = 34
 const LETTER_MAX_H = 28
 const LETTER_CENTER_X = CENTER
-const LETTER_CENTER_Y = 60
+const LETTER_CENTER_Y = 65
 
 // Default eye-anchor geometry (used when a glyph carries no author anchor).
-// Eyes enlarged to roughly match the letter's weight; gap widened for air.
+// Eyes enlarged to roughly match the letter's weight; gaps widened for air —
+// both the space above the letter (EYE_GAP) and between the eyes (spacing).
 const EYE_SCALE = 7
-const EYE_GAP = 8
-const EYE_MIN_SPACING = 18
-const EYE_MAX_SPACING = 28
+const EYE_GAP = 16
+const EYE_MIN_SPACING = 26
+const EYE_MAX_SPACING = 32
 
 /** A placed axis-aligned box in canonical coordinates. */
 export interface PlacedBox {
@@ -104,7 +109,7 @@ export function placeLetter(bbox: LetterformData['bbox']): Placement {
  */
 export function resolveEyeAnchor(placed: PlacedBox, authorAnchor?: EyeAnchor): EyeAnchor {
   if (authorAnchor) return authorAnchor
-  const spacing = clamp(placed.width * 0.52, EYE_MIN_SPACING, EYE_MAX_SPACING)
+  const spacing = clamp(placed.width * 0.6, EYE_MIN_SPACING, EYE_MAX_SPACING)
   return {
     cx: placed.x + placed.width / 2,
     cy: placed.y - EYE_GAP - EYE_SCALE,

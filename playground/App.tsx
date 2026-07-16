@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { AnimatedGlyph, Glyph } from 'glyph/react'
-import { renderGlyphSvg, type Shape } from 'glyph'
+import { AnimatedGlyph, Glyph } from 'glyphkin/react'
+import { renderGlyphSvg, deriveGlyph, eyeVariants, type Shape } from 'glyphkin'
 
 const SHAPES: Shape[] = ['squircle', 'circle', 'square', 'rounded']
 const MODES = [
@@ -9,6 +9,11 @@ const MODES = [
   { key: 'solo', label: 'Solo (hover)' },
 ] as const
 type Mode = (typeof MODES)[number]['key']
+const FILLS = [
+  { key: 'gradient', label: 'Gradient' },
+  { key: 'flat', label: 'Flat' },
+] as const
+type Fill = (typeof FILLS)[number]['key']
 
 const SAMPLES = [
   'John Smith',
@@ -51,18 +56,33 @@ function Chips<T extends string>({
 }
 
 export function App() {
-  const [seed, setSeed] = useState('Ada Lovelace')
+  const [seed, setSeed] = useState('Sofia')
   const [shape, setShape] = useState<Shape>('squircle')
   const [mode, setMode] = useState<Mode>('animated')
+  const [fill, setFill] = useState<Fill>('gradient')
   const [size, setSize] = useState(200)
 
+  const flat = fill === 'flat'
   const animatedProps =
     mode === 'solo' ? ({ context: 'solo' } as const) : ({ mode } as const)
 
   const source = useMemo(
-    () => renderGlyphSvg({ seed, shape, size: 128, label: seed || undefined }),
-    [seed, shape],
+    () => renderGlyphSvg({ seed, shape, size: 128, label: seed || undefined, flat }),
+    [seed, shape, flat],
   )
+
+  // One sample seed per eye variant, all sharing the letter "A" so the eye
+  // shapes are the only thing that differs (found by scanning "A0", "A1", …).
+  const eyeSamples = useMemo(() => {
+    const variants = eyeVariants(1)
+    const found = new Map<string, string>()
+    for (let i = 0; found.size < variants.length && i < 100000; i++) {
+      const s = `A${i}`
+      const d = deriveGlyph(s)
+      if (d.letter === 'a' && !found.has(d.eyeVariant)) found.set(d.eyeVariant, s)
+    }
+    return variants.map((variant) => ({ variant, seed: found.get(variant) ?? 'A' }))
+  }, [])
 
   return (
     <div className="wrap">
@@ -83,6 +103,8 @@ export function App() {
               shape={shape}
               size={size}
               label={seed || 'no name'}
+              flat={flat}
+              track="pointer"
               {...animatedProps}
             />
           </div>
@@ -124,6 +146,11 @@ export function App() {
           </div>
 
           <div className="field">
+            <label>Fill</label>
+            <Chips value={fill} options={FILLS} onChange={setFill} />
+          </div>
+
+          <div className="field">
             <label htmlFor="size">Size</label>
             <div className="row">
               <input
@@ -144,20 +171,30 @@ export function App() {
       <h2 className="section-title">Static vs. Animated (same identity)</h2>
       <div className="card compare">
         <div className="cell">
-          <Glyph seed={seed} shape={shape} size={140} label={seed || 'no name'} />
+          <Glyph seed={seed} shape={shape} size={140} label={seed || 'no name'} flat={flat} />
           <span>&lt;Glyph&gt; · static · SSR-safe</span>
         </div>
         <div className="cell">
-          <AnimatedGlyph seed={seed} shape={shape} size={140} mode="animated" label={seed || 'no name'} />
+          <AnimatedGlyph seed={seed} shape={shape} size={140} mode="animated" label={seed || 'no name'} flat={flat} />
           <span>&lt;AnimatedGlyph&gt; · living</span>
         </div>
+      </div>
+
+      <h2 className="section-title">Eye variants — every face shape (same “A”, hover to animate)</h2>
+      <div className="gallery">
+        {eyeSamples.map(({ variant, seed: s }) => (
+          <div key={variant} className="tile" onClick={() => setSeed(s)} role="button" tabIndex={0}>
+            <AnimatedGlyph seed={s} shape={shape} size={84} context="solo" label={`${variant} eyes`} flat={flat} />
+            <div className="name">{variant}</div>
+          </div>
+        ))}
       </div>
 
       <h2 className="section-title">Gallery — click to load, hover to animate</h2>
       <div className="gallery">
         {SAMPLES.map((s, i) => (
           <div key={i} className="tile" onClick={() => setSeed(s)} role="button" tabIndex={0}>
-            <AnimatedGlyph seed={s} shape={shape} size={84} context="solo" label={s || 'no name'} />
+            <AnimatedGlyph seed={s} shape={shape} size={84} context="solo" label={s || 'no name'} flat={flat} />
             <div className="name">{s || '(empty → placeholder)'}</div>
           </div>
         ))}

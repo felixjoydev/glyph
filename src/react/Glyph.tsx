@@ -32,6 +32,14 @@ export interface GlyphProps {
   readonly label?: string
   /** Optional solid background painted behind the frame shape. */
   readonly background?: string
+  /** Fill the frame with a flat pastel instead of the flare gradient. */
+  readonly flat?: boolean
+  /** Brand palette (hex); each seed derives its base hue from one. Inherits the provider. */
+  readonly colors?: readonly string[]
+  /** Lock to a single brand hue (0..360). Overrides `colors`; inherits the provider. */
+  readonly hue?: number
+  /** Draw the letter. `false` = face-only (gradient + eyes). Default true. */
+  readonly showInitial?: boolean
   /** Mapping version to pin (default latest). */
   readonly mappingVersion?: MappingVersion
   /** Explicit id namespace (defaults to a stable per-instance useId). */
@@ -47,6 +55,10 @@ export function Glyph({
   size,
   label,
   background,
+  flat,
+  colors,
+  hue,
+  showInitial,
   mappingVersion,
   idPrefix,
   className,
@@ -60,6 +72,10 @@ export function Glyph({
     size,
     label,
     background,
+    flat,
+    colors: colors ?? defaults.colors,
+    hue: hue ?? defaults.hue,
+    showInitial,
     mappingVersion,
     idPrefix: idPrefix ?? autoId,
   })

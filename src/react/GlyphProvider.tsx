@@ -20,6 +20,10 @@ export type GlyphMode = 'static' | 'animated'
 export interface GlyphDefaults {
   readonly shape: Shape
   readonly mode: GlyphMode
+  /** App-wide brand palette (site-wide theming); instances can still override. */
+  readonly colors?: readonly string[]
+  /** App-wide brand hue lock (0..360). Overrides `colors`. */
+  readonly hue?: number
 }
 
 const DEFAULTS: GlyphDefaults = { shape: 'squircle', mode: 'static' }
@@ -32,15 +36,24 @@ export interface GlyphProviderProps {
   readonly shape?: Shape
   /** Default render mode for descendant glyphs (consumed by the animated layer). */
   readonly mode?: GlyphMode
+  /** App-wide brand palette applied to every descendant avatar (site-wide theming). */
+  readonly colors?: readonly string[]
+  /** App-wide brand hue lock (0..360) for every descendant. Overrides `colors`. */
+  readonly hue?: number
   readonly children?: ReactNode
 }
 
 /** Provide app-wide Glyph defaults to a subtree; merges with any parent provider. */
-export function GlyphProvider({ shape, mode, children }: GlyphProviderProps): ReactNode {
+export function GlyphProvider({ shape, mode, colors, hue, children }: GlyphProviderProps): ReactNode {
   const parent = useContext(GlyphContext)
   const value = useMemo<GlyphDefaults>(
-    () => ({ shape: shape ?? parent.shape, mode: mode ?? parent.mode }),
-    [shape, mode, parent.shape, parent.mode],
+    () => ({
+      shape: shape ?? parent.shape,
+      mode: mode ?? parent.mode,
+      colors: colors ?? parent.colors,
+      hue: hue ?? parent.hue,
+    }),
+    [shape, mode, colors, hue, parent.shape, parent.mode, parent.colors, parent.hue],
   )
   return <GlyphContext.Provider value={value}>{children}</GlyphContext.Provider>
 }

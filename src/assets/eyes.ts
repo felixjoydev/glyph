@@ -30,7 +30,7 @@ const wide: EyeShape = (s) => `<ellipse rx="${num(s * 1.18)}" ry="${num(s * 0.78
 /** Small pinpoint. */
 const dot: EyeShape = (s) => `<circle r="${num(s * 0.55)}"/>`
 
-/** Half-lidded: a rounded-bottom shape with a flatter top. */
+/** Half-lidded: a rounded-bottom shape with a flatter top (looks down). */
 const sleepy: EyeShape = (s) => {
   const a = s
   const b = s * 0.72
@@ -38,24 +38,30 @@ const sleepy: EyeShape = (s) => {
   return `<path d="M${num(-a)} ${num(-t)}Q${num(-a)} ${num(b)} 0 ${num(b)}Q${num(a)} ${num(b)} ${num(a)} ${num(-t)}Z"/>`
 }
 
-/** Upward happy arc (^ ^): a thin crescent opening downward. */
+/** Keen: a solid dome, flat bottom + rounded top — the vertical flip of sleepy. */
+const keen: EyeShape = (s) => {
+  const a = s
+  const b = s * 0.72
+  const t = s * 0.18
+  return `<path d="M${num(-a)} ${num(t)}Q${num(-a)} ${num(-b)} 0 ${num(-b)}Q${num(a)} ${num(-b)} ${num(a)} ${num(t)}Z"/>`
+}
+
+/** Upward arc (⌒ ⌒): a bold filled crescent, curve on top. */
 const arched: EyeShape = (s) => {
   const a = s * 1.05
   const b = s * 0.72
   const q = s * 0.2
-  const th = s * 0.52
+  const th = s * 0.66 // thicker crescent
   return `<path d="M${num(-a)} ${num(q)}Q0 ${num(-b)} ${num(a)} ${num(q)}Q0 ${num(-b + th)} ${num(-a)} ${num(q)}Z"/>`
 }
 
-/** Hollow donut: outer circle with an inner cut-out (evenodd). */
-const ring: EyeShape = (s) => {
-  const o = s
-  const i = s * 0.46
-  return (
-    `<path fill-rule="evenodd" d="` +
-    `M${num(-o)} 0A${num(o)} ${num(o)} 0 1 0 ${num(o)} 0A${num(o)} ${num(o)} 0 1 0 ${num(-o)} 0Z` +
-    `M${num(-i)} 0A${num(i)} ${num(i)} 0 1 1 ${num(i)} 0A${num(i)} ${num(i)} 0 1 1 ${num(-i)} 0Z"/>`
-  )
+/** Happy smile (◡ ◡): a filled crescent, curve on the bottom (arched, flipped). */
+const smile: EyeShape = (s) => {
+  const a = s * 1.05
+  const b = s * 0.7
+  const q = s * 0.22
+  const th = s * 0.6
+  return `<path d="M${num(-a)} ${num(-q)}Q0 ${num(b)} ${num(a)} ${num(-q)}Q0 ${num(b - th)} ${num(-a)} ${num(-q)}Z"/>`
 }
 
 /** X eyes: two crossed rounded bars. */
@@ -75,8 +81,9 @@ export const EYE_SHAPES: Readonly<Record<string, EyeShape>> = {
   dot,
   sleepy,
   arched,
-  ring,
+  smile,
   cross,
+  keen,
 }
 
 /** Render one eye fragment for a variant at scale `s`, falling back to `round`. */

@@ -35,7 +35,7 @@ export const GOO_SWAP_MS = 380
 if (GOO_MAX_SPREAD > GOO_HEADROOM + 1e-6) {
   // Not thrown in production paths; surfaces in dev if the constants drift.
   // eslint-disable-next-line no-console
-  if (typeof console !== 'undefined') console.warn('glyph: GOO_MAX_SPREAD exceeds GOO_HEADROOM')
+  if (typeof console !== 'undefined') console.warn('glyphkin: GOO_MAX_SPREAD exceeds GOO_HEADROOM')
 }
 
 /** The goo filter id for a namespace prefix. */

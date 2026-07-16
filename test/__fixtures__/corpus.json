@@ -12,98 +12,98 @@
     {
       "seed": "John Smith",
       "shape": "squircle",
-      "svgSha256": "6b2bb26035dcda1ac417601241fb9e6985ed475ca441e55d63b9c88dd7260728",
-      "pngSha256": "cc05a97b84387b1a83fa0b2484d564617579402a2eee19824af5f1bf80914773"
+      "svgSha256": "a4ca2b9947de80d3574ef93d7b241afed6f8f40e6a8b7ddc7b74810ce6cd500b",
+      "pngSha256": "495d77a90f46c5958bd6b69962d8af6050d4d14b9a784bb70ae9467a927a5f27"
     },
     {
       "seed": "John Doe",
       "shape": "circle",
-      "svgSha256": "a97843999d5f4671fd52c83171c2393115c4f72724611a9996df24eb44a90c25",
-      "pngSha256": "58e205069cca29794df9da1f47e990acf08b3f21ca79974dc88ac07c277196f9"
+      "svgSha256": "b5339fd5e47d9d28a321c71a61a531f7b2e07eb75f6d113c266e5657b85b01c5",
+      "pngSha256": "69dfdbc1812f4c60776befe928a0b3f5b5ae6baadec3074bd3b4d3636fc38eb5"
     },
     {
       "seed": "jane@example.com",
       "shape": "square",
-      "svgSha256": "1d9837b3cd3cdf50869b7065bbd396357ab90f999641aebb6345804e3edab8c0",
-      "pngSha256": "630bf00d9f97c6111b3a02dcae09e4ee7c80c79d488e0a928b047cb51fa331e5"
+      "svgSha256": "a0b8cd3d7db06858b9e5736b5ec4610a2e29beba8de0dae2c9aea1f5d3221732",
+      "pngSha256": "5da99a4bd52a401dd69ebb7a6f13581c338416d176ae250eea910c528a3443c1"
     },
     {
       "seed": "550e8400-e29b-41d4-a716-446655440000",
       "shape": "rounded",
-      "svgSha256": "e729465f22b0eadc46a5226bb04350ded1d4d75b2a38f812c342cdaba101ab9b",
-      "pngSha256": "dafa75c5cc9fa50faa94b84786878e8b1f154a17a724b0439da2989facd482c1"
+      "svgSha256": "91f28961f518ea06c89604fd75fcc377dc85c35d4fc5e07ff820b8c6653ade6a",
+      "pngSha256": "5c6831862892ce406602057f08dc7922fd8fee09d3872870bc1517cc009fc36f"
     },
     {
       "seed": "Zoe",
       "shape": "squircle",
-      "svgSha256": "91fabebce24149e6aab2c3e3ee447fc31c262cbee0633ac3524470eda87d4bb0",
-      "pngSha256": "176af436e1cfd521df690af9de4a909f88e289cc537201fd9b86af33ed0e59e5"
+      "svgSha256": "0ad0396c844460f1c18d7bf412161054e07e50bf748afd4082f39438308ca723",
+      "pngSha256": "2407245f52144c5092386b12c185b845f756c6f2e737305eab67ca01ba258f6d"
     },
     {
       "seed": "Aaron",
       "shape": "circle",
-      "svgSha256": "23b25c1c7b22fbd3ca74a8c2bad1b56c3d1974051540185c6bb47c2390a2b7aa",
-      "pngSha256": "a3347ac83edb83b3f7d14204d08c8e2b2293f259382dda5297aa4e278eb17920"
+      "svgSha256": "19fa709112ee172b0f47fdc0476ebc1f31ede22b5a4141482781506eb7d7a2d0",
+      "pngSha256": "59ec44ad0c131aea7db293ed6de331fb770123d52100fa27d4e78b260351a94a"
     },
     {
       "seed": "Aaliyah",
       "shape": "circle",
-      "svgSha256": "593f554328fe4ff9ad2372a4f0233243444698f8edccbf1b4353882145db9152",
-      "pngSha256": "f54911e52aa0f9aa475dd21788078eb34c2bbcf9c95066c655f5b9910dd94383"
+      "svgSha256": "97c508bb5457dffe60b11325cd3f507e6c894b4e1ee991ff89431bdab3d5fb15",
+      "pngSha256": "d94831488950041961723960024af7ac6e3ef2183fa4892a3dfaa807d4a217e5"
     },
     {
       "seed": "Wendell",
       "shape": "square",
-      "svgSha256": "b0d9452a7c2dbd7b9ac44f35b1916ed4097e6fcf348a95e2789acae34f0320a0",
-      "pngSha256": "871a566e83bf9377bb7fa93db4e3e3141b054e096d7bf662cb57c4bedd3ce16a"
+      "svgSha256": "649c6d3eca02659287f67bba3d443114361bcf6f402fdef406cb62cd2a9e4130",
+      "pngSha256": "b784210ff7e1507f670db442fcdb75ebe3614278ed40b3a3fdbbaed8011c0251"
     },
     {
       "seed": "Ángel",
       "shape": "squircle",
-      "svgSha256": "8deb569189de6258844453b956b08fe9c47576cd17d5fc5e5cbfb0d8210dfb91",
-      "pngSha256": "73c926fccddcdb745eb8e09033536d3508899456a256b716cac4258d24ae651d"
+      "svgSha256": "1ba2f9423ed9b5abf6be66b3dd15370696fde5a697a2d487c3a0f7a8d18e671d",
+      "pngSha256": "c6f31ab7ca51e589be0a00469db06bff0645d84ebd8affda8a952668f4280dd9"
     },
     {
       "seed": "Éric",
       "shape": "circle",
-      "svgSha256": "069f2096187f267c871736aec68af8b7b3aeebcdd4af19fc501dbc79f7ff679e",
-      "pngSha256": "008908014669652111afd49cc7617dfac969cfdd1dc370be004a1d7cec050884"
+      "svgSha256": "d7349fa07c8be5bbe544316f71ff973bc57149c195d0b763a475dd868834dfe7",
+      "pngSha256": "8c2ecb967fe3356f6ee2b54be6828c22c8d3a7a4ecbaf17aa18b93efee1e1b4f"
     },
     {
       "seed": "Priya Kumar",
       "shape": "squircle",
-      "svgSha256": "0e705de30e014fd19af25eb902e8f89b8a1453f6d228db2886afe426e85b3d76",
-      "pngSha256": "f7f2e40bce32bdeb6beea3cca486579ff8f78db0cc7fcfc12bbfbbba861de20b"
+      "svgSha256": "9fd9bf317f81645670d9631cf508069a7a3088751b7d76c7298265650acc4928",
+      "pngSha256": "f2d1903015244eea15fcbef58a0ee5b8a660c576abf5617cca94a690ed1952b2"
     },
     {
       "seed": "",
       "shape": "squircle",
-      "svgSha256": "16be88c563f242f0e0f7cbf7d26b44c6beaef6ff8034bf7a89a080e9e653ebd9",
-      "pngSha256": "34ff58adffb1d440eb43d8dc19e2fdf10d6731b74ee20e64f42d5af1ac4c0bbe"
+      "svgSha256": "524b1b49efea9d02f9790c899965c18ee040f6e6b7a3bd1ae8a67c4de43104b6",
+      "pngSha256": "3cbeaa42091ad40d558fb42784fac2a81547b5a21b1aadf13fce01b8f8c47d33"
     },
     {
       "seed": "   ",
       "shape": "circle",
-      "svgSha256": "087086cbcc5445bf6fa67103b1a9f2321c02a4908dc1a3fb481382ade2f25854",
-      "pngSha256": "c61ead097ee9b36f3d17ff9aad37f9cf2d3f821f26b723486a3cfcd8e8afb9d1"
+      "svgSha256": "e0f89e20c3b5141a23ff4d24182c7a334e6347e62b1432a63ddc53f5316441bb",
+      "pngSha256": "a065fa292466d023ec295b83b60a94bf8839019b73df09915b6278d7468d9223"
     },
     {
       "seed": "你好",
       "shape": "squircle",
-      "svgSha256": "16be88c563f242f0e0f7cbf7d26b44c6beaef6ff8034bf7a89a080e9e653ebd9",
-      "pngSha256": "34ff58adffb1d440eb43d8dc19e2fdf10d6731b74ee20e64f42d5af1ac4c0bbe"
+      "svgSha256": "524b1b49efea9d02f9790c899965c18ee040f6e6b7a3bd1ae8a67c4de43104b6",
+      "pngSha256": "3cbeaa42091ad40d558fb42784fac2a81547b5a21b1aadf13fce01b8f8c47d33"
     },
     {
       "seed": "123",
       "shape": "square",
-      "svgSha256": "f12ffc75b3b41df9628c3ea04a5b1643eecdaab6a7489bffb41ed8f18f775047",
-      "pngSha256": "8544089b6c4ec628fe215554ae1a2ed61f58acee8adcaceb02649c93e91feca4"
+      "svgSha256": "ad81c2c6c7df06cb53c996ddf71d27586e3de00f5aa3620c8dbff68270ca54e8",
+      "pngSha256": "350215817665f4d3ca7f7f27cc04997336e83f6be2a6fe7ce1789ded031175e0"
     },
     {
       "seed": "123a",
       "shape": "rounded",
-      "svgSha256": "7e059fa83b9e258861581dc54b55fc1a3747408cef53e270ce7a11bef7f56146",
-      "pngSha256": "98978dbb1d2bd7cd960b37edb8b3ad37250ee96b0e0246e85ef56e01f009d7e4"
+      "svgSha256": "39f742bd37ab44a9347725ff776a22ad5cf15dcd7298791d65b8af66c6f8a482",
+      "pngSha256": "e24c569cc24a70286eef60b7f9a2fda5eabb23f71cf699a1cdd58d07be679902"
     }
   ]
 }

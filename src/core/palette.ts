@@ -17,7 +17,37 @@
  */
 
 import type { GradientParams } from './types'
-import { apcaLc, mixOklch, oklchToHex, oklchToSrgb, WHITE, type OklchColor } from './oklch'
+import { apcaLc, hexToOklch, mixOklch, oklchToHex, oklchToSrgb, WHITE, type OklchColor, type Srgb } from './oklch'
+
+/** Optional brand-color override for {@link buildPalette}. */
+export interface ColorOptions {
+  /**
+   * A brand palette (hex). Each seed deterministically derives its base hue from
+   * ONE of these, so avatars stay on-brand yet distinct. The engine keeps its own
+   * tuned lightness/saturation + legible mark; the colors set the hue family.
+   */
+  readonly colors?: readonly string[]
+  /** Lock every avatar to a single brand hue (0..360). Overrides `colors`. */
+  readonly hue?: number
+}
+
+/**
+ * Resolve the base hue: an explicit `hue`, else a seed-picked entry from
+ * `colors`, else the auto (de-mudded) seed hue. Invalid custom input falls back
+ * to the auto hue so a bad brand color never throws mid-render.
+ */
+function resolveBaseHue(gradient: GradientParams, opts?: ColorOptions): number {
+  if (opts?.hue !== undefined && Number.isFinite(opts.hue)) return ((opts.hue % 360) + 360) % 360
+  if (opts?.colors && opts.colors.length > 0) {
+    const idx = Math.min(opts.colors.length - 1, Math.floor(gradient.hue * opts.colors.length))
+    try {
+      return hexToOklch(opts.colors[idx]!).H
+    } catch {
+      // fall through to the auto hue
+    }
+  }
+  return demudHue(gradient.hue * 360)
+}
 
 /** APCA Lc magnitude the white mark targets against its background (R7). */
 export const LEGIBILITY_FLOOR_LC = 60
@@ -65,8 +95,14 @@ export interface Palette {
   readonly outline: OutlineTreatment | null
   /** The lightest wash tone the mark overlaps — the legibility reference. */
   readonly lightestUnderMark: string
-  /** APCA Lc magnitude of white over `lightestUnderMark` (diagnostic). */
+  /** APCA Lc of the mark over the base tone (diagnostic). */
   readonly markContrastLc: number
+  /** Gradient-variant mark color — a dark tonal of the seed hue. */
+  readonly gradientMark: string
+  /** Flat-variant tile fill — a light pastel of the seed hue. */
+  readonly flatFill: string
+  /** Flat-variant mark color — a darker tone of the same hue (legible on `flatFill`). */
+  readonly flatMark: string
 }
 
 function clamp(x: number, lo: number, hi: number): number {
@@ -130,94 +166,119 @@ function coreLightnessFor(C: number, H: number, target: number): number {
   return lo
 }
 
-export function buildPalette(gradient: GradientParams): Palette {
-  const baseHue = demudHue(gradient.hue * 360)
+/**
+ * Solve for the LIGHTEST mark lightness (same hue) that still meets `target`
+ * contrast over the light flat fill — the darker tonal mark of the flat variant.
+ * Contrast rises as the mark darkens, so this keeps the mark as colourful as it
+ * can be while staying legible on every hue.
+ */
+function darkMarkLightness(C: number, H: number, bg: Srgb, target: number): number {
+  const contrast = (L: number): number => Math.abs(apcaLc(oklchToSrgb({ L, C, H }), bg))
+  const lo0 = 0.3 // darkest allowed mark
+  const hi0 = 0.62 // lightest allowed mark
+  if (contrast(hi0) >= target) return hi0
+  if (contrast(lo0) <= target) return lo0
+  let lo = lo0
+  let hi = hi0
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2
+    if (contrast(mid) >= target) lo = mid
+    else hi = mid
+  }
+  return lo
+}
+
+export function buildPalette(gradient: GradientParams, colorOpts?: ColorOptions): Palette {
+  const baseHue = resolveBaseHue(gradient, colorOpts)
   const accentDelta = 22 + gradient.hueSpread * 74 // 22..96° — analogous→triadic
   const accentHue = baseHue + accentDelta
 
-  // Pool core (under the mark). Chroma is a rich pastel; lightness is derived
-  // from a white-contrast target so the mark reads on any hue with no outline.
+  // Chroma seed shared by the gradient blooms and the flat mark.
   const coreC = 0.11 + gradient.chroma * 0.09 // 0.11..0.20
-  const contrastTarget = 62 + (1 - gradient.lightness) * 16 // 62..78 (seed varies depth)
-  const coreL = coreLightnessFor(coreC, baseHue, contrastTarget)
+  // Lift the dull yellow-green/olive band (~115°) brighter + more saturated, used
+  // by both variants so it reads as a vivid lime rather than khaki.
+  const olive = clamp(1 - Math.abs(((baseHue - 115 + 540) % 360) - 180) / 40, 0, 1)
 
-  // Milk edge — a light tint of the hue (not pure white), so the orb keeps a
-  // soft but readable edge against a white page, like the reference swatches.
-  const edgeL = 0.9 + gradient.lightness * 0.035 // 0.900..0.935
-  const edgeC = 0.024 + gradient.chroma * 0.03 // 0.024..0.054
+  // --- Gradient variant: vibrant but LIGHT, multi-tone, with a dark tonal mark.
+  // Keeping every blended tone light lets one deep same-hue mark read over all of
+  // them; the blend is soft overlapping radials (no blur filter — stays crisp).
+  const vibC = 0.135 + gradient.chroma * 0.05 + olive * 0.03 // vibrant base chroma
+  const baseL = 0.78 + gradient.lightness * 0.04 + olive * 0.05 // light-vibrant
+  const base: OklchColor = { L: baseL, C: vibC, H: baseHue }
+  const baseAlt: OklchColor = { L: baseL + 0.03, C: vibC * 0.92, H: baseHue + 14 }
+  const accent: OklchColor = { L: baseL + 0.05, C: vibC * 0.8, H: accentHue }
+  const cream: OklchColor = { L: 0.95, C: 0.03 + gradient.chroma * 0.02, H: baseHue - 18 }
 
-  const core: OklchColor = { L: coreL, C: coreC, H: baseHue }
-  const coreSoft: OklchColor = { L: coreL + 0.14, C: coreC * 0.8, H: accentHue - 6 }
-  const edge: OklchColor = { L: edgeL, C: edgeC, H: baseHue + 14 }
-  const edge2: OklchColor = { L: edgeL - 0.018, C: edgeC * 1.15, H: baseHue - 12 }
-
-  // Base wash: the milk. A gentle light-on-light gradient so the tile isn't flat.
+  // Base wash — a soft two-tone vibrant sweep.
   const wash: LinearWash = {
     angleDeg: gradient.angle * 360,
-    stops: [stop(0, edge, 1), stop(1, edge2, 1)],
+    stops: [stop(0, baseAlt, 1), stop(1, base, 1)],
   }
 
-  // Primary pool — a soft colored radial centered under the mark that falls off
-  // to the milk well before the edge, so a light, airy ring frames the tile.
+  // Soft radials over the base: an accent-hue pool on one side and a cream
+  // light-bloom on the other, for an organic, non-dull multi-tone tile.
+  const angleRad = (gradient.angle * 360 * Math.PI) / 180
+  const ax = clamp(0.5 + 0.33 * Math.cos(angleRad), 0.18, 0.82)
+  const ay = clamp(0.5 + 0.33 * Math.sin(angleRad), 0.18, 0.82)
   const flares: RadialFlare[] = [
+    { cx: ax, cy: ay, r: 0.78, stops: [stop(0, accent, 0.85), stop(0.6, accent, 0.28), stop(1, accent, 0)] },
     {
-      cx: 0.5,
-      cy: 0.47,
-      r: 0.86,
-      stops: [
-        stop(0, core, 1),
-        stop(0.4, coreSoft, 0.62),
-        stop(0.85, coreSoft, 0),
-      ],
+      cx: clamp(1 - ax, 0.18, 0.82),
+      cy: clamp(1 - ay, 0.18, 0.82),
+      r: 0.72,
+      stops: [stop(0, cream, 0.72), stop(1, cream, 0)],
     },
   ]
-
-  // Secondary accent glow, offset toward one edge for a two-tone tile (variant-gated).
   if (gradient.variant > 0.5) {
-    const angleRad = (gradient.angle * 360 * Math.PI) / 180
-    const ax = clamp(0.5 + 0.34 * Math.cos(angleRad), 0.2, 0.8)
-    const ay = clamp(0.5 + 0.34 * Math.sin(angleRad), 0.2, 0.8)
-    const accentGlow: OklchColor = { L: clamp(coreL + 0.18, 0.5, 0.82), C: coreC * 0.85, H: accentHue }
-    flares.push({
-      cx: ax,
-      cy: ay,
-      r: 0.58,
-      stops: [stop(0, accentGlow, 0.55), stop(1, accentGlow, 0)],
-    })
+    const accent2: OklchColor = { L: baseL + 0.03, C: vibC * 0.7, H: baseHue - accentDelta * 0.5 }
+    flares.push({ cx: 0.5, cy: 0.18, r: 0.6, stops: [stop(0, accent2, 0.5), stop(1, accent2, 0)] })
   }
 
-  // Deepen the very center under the mark's safe zone (keeps the white mark reading).
-  const shadeCore: OklchColor = { L: clamp(coreL - 0.08, 0.34, 0.55), C: coreC * 0.9, H: baseHue }
+  // Gentle light-lift at the very centre so the dark mark's immediate backdrop
+  // stays light and even, no matter which tones blend beneath it.
+  const centerLift: OklchColor = { L: Math.min(0.96, baseL + 0.13), C: vibC * 0.3, H: baseHue }
   const markShade: RadialFlare = {
     cx: 0.5,
     cy: 0.5,
-    r: 0.5,
-    stops: [stop(0, shadeCore, 0.32), stop(1, shadeCore, 0)],
+    r: 0.52,
+    stops: [stop(0, centerLift, 0.5), stop(1, centerLift, 0)],
   }
 
-  // Legibility: evaluate white vs the effective tone under the mark (pool core,
-  // deepened by the center shade) — the region the mark actually overlaps.
-  const centerTone = mixOklch(core, shadeCore, 0.32)
-  const markContrastLc = apcaLc(WHITE, oklchToSrgb(centerTone))
-  const magnitude = Math.abs(markContrastLc)
+  // Dark tonal mark (same hue) — solved for a punchy contrast against the darkest
+  // tone it can overlap (the vibrant base), so it reads across the whole blend.
+  const gradMarkC = coreC * 0.95
+  const gradMarkL = darkMarkLightness(gradMarkC, baseHue, oklchToSrgb(base), 70)
+  const gradientMark: OklchColor = { L: gradMarkL, C: gradMarkC, H: baseHue }
 
-  let outline: OutlineTreatment | null = null
-  if (magnitude < LEGIBILITY_FLOOR_LC) {
-    const deficit = clamp((LEGIBILITY_FLOOR_LC - magnitude) / LEGIBILITY_FLOOR_LC, 0, 1)
-    outline = {
-      color: oklchToHex({ L: clamp(coreL - 0.16, 0.32, 0.52), C: coreC * 0.7, H: baseHue }),
-      opacity: 0.22 + deficit * 0.24, // 0.22..0.46 (soft, tinted — not a hard ring)
-      widthRatio: 0.012 + deficit * 0.012, // 0.012..0.024 (thin)
-    }
+  // Dark marks need no white-legibility outline.
+  const outline: OutlineTreatment | null = null
+  const markContrastLc = apcaLc(oklchToSrgb(gradientMark), oklchToSrgb(base))
+
+  // Flat variant: a saturated "candy" tile with a deep, same-hue tonal mark
+  // (like sticker/tag colours — vivid background, dark brown/navy lettering).
+  const flatFill: OklchColor = {
+    L: 0.78 + gradient.lightness * 0.05 + olive * 0.06, // 0.78..0.83 (+olive lift)
+    // High chroma floor so no seed lands on a washed-out pastel — every flat tile
+    // reads as a saturated candy tone (gamut-clamped per hue).
+    C: 0.15 + gradient.chroma * 0.045 + olive * 0.03, // 0.15..0.195
+    H: baseHue,
   }
+  // Deep same-hue mark: warm hues fall to brown/maroon, cool hues to navy — its
+  // lightness is solved for a punchy contrast on the vivid fill.
+  const flatMarkC = coreC * 0.9
+  const flatMarkL = darkMarkLightness(flatMarkC, baseHue, oklchToSrgb(flatFill), 66)
+  const flatMark: OklchColor = { L: flatMarkL, C: flatMarkC, H: baseHue }
 
   return {
-    backdrop: oklchToHex(core),
+    backdrop: oklchToHex(base),
     wash,
     flares,
     markShade,
     outline,
-    lightestUnderMark: oklchToHex(centerTone),
+    lightestUnderMark: oklchToHex(centerLift),
     markContrastLc,
+    gradientMark: oklchToHex(gradientMark),
+    flatFill: oklchToHex(flatFill),
+    flatMark: oklchToHex(flatMark),
   }
 }

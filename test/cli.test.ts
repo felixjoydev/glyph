@@ -103,7 +103,7 @@ describe('generate — SVG output (F3, R15, R16)', () => {
     const res = await generate(seeds, opts({ manifestPath: join(dir, 'manifest.json') }))
     // hash-named files, never the raw seed
     for (const e of res.entries) {
-      expect(e.files.svg).toMatch(/^glyph-[0-9a-f]{16}\.svg$/)
+      expect(e.files.svg).toMatch(/^glyphkin-[0-9a-f]{16}\.svg$/)
       expect(e.files.svg).not.toContain('@')
     }
     const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))

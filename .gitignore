@@ -20,3 +20,6 @@ coverage/
 
 # CLI scratch output (used by tests / examples)
 /out/
+
+# Website documentation (authored for the external docs site; not part of the package)
+/website-docs/

@@ -36,6 +36,14 @@ export interface CliOptions {
   readonly format: Format
   /** Solid background (baked into the SVG). Omit for transparent. */
   readonly background?: string
+  /** Flat pastel fill instead of the flare gradient. */
+  readonly flat?: boolean
+  /** Brand palette (hex): each seed derives its base hue from one. */
+  readonly colors?: readonly string[]
+  /** Single brand hue lock (0..360). Overrides `colors`. */
+  readonly hue?: number
+  /** Draw the letter. `false` = face-only. Default true. */
+  readonly showInitial?: boolean
   readonly mappingVersion: MappingVersion
   readonly outDir: string
   readonly label?: string
@@ -68,6 +76,11 @@ export function outputHash(seed: string, options: CliOptions): string {
     options.size,
     options.scale,
     options.background ?? 'transparent',
+    // Only present when set, so existing default filenames are unchanged.
+    ...(options.flat ? ['flat'] : []),
+    ...(options.colors ? [`colors:${options.colors.join(',')}`] : []),
+    ...(options.hue !== undefined ? [`hue:${options.hue}`] : []),
+    ...(options.showInitial === false ? ['no-initial'] : []),
   ].join('\u0000')
   return createHash('sha256').update(key).digest('hex').slice(0, 16)
 }
@@ -80,6 +93,10 @@ function svgFor(seed: string, options: CliOptions): string {
     size: options.size,
     label: options.label,
     background: options.background,
+    flat: options.flat,
+    colors: options.colors,
+    hue: options.hue,
+    showInitial: options.showInitial,
     mappingVersion: options.mappingVersion,
     // Stable per (seed, params) so re-runs are byte-identical.
     idPrefix: `g${outputHash(seed, options)}`,
@@ -96,7 +113,7 @@ export async function generate(seeds: readonly string[], options: CliOptions): P
   const entries: ManifestEntry[] = []
 
   for (const seed of seeds) {
-    const base = `glyph-${outputHash(seed, options)}`
+    const base = `glyphkin-${outputHash(seed, options)}`
     const files: { svg?: string; png?: string } = {}
     const svg = svgFor(seed, options)
 
@@ -133,20 +150,24 @@ export async function generate(seeds: readonly string[], options: CliOptions): P
   return { entries, outDir: options.outDir, manifestPath }
 }
 
-const HELP = `glyph — deterministic avatar generator
+const HELP = `glyphkin — deterministic avatar generator
 
 Usage:
-  glyph <seed> [options]            Generate one avatar
-  glyph --input seeds.txt [options] Batch (one seed per line)
-  cat seeds.txt | glyph [options]   Batch via stdin
+  glyphkin <seed> [options]            Generate one avatar
+  glyphkin --input seeds.txt [options] Batch (one seed per line)
+  cat seeds.txt | glyphkin [options]   Batch via stdin
 
 Options:
-  -o, --out <dir>            Output directory (default: glyph-avatars)
+  -o, --out <dir>            Output directory (default: glyphkin-avatars)
       --shape <shape>        circle | square | squircle | rounded (default: squircle)
       --size <px>            Logical size in px (default: 128)
       --scale <n>            PNG pixel-density multiplier (default: 1)
       --format <fmt>         svg | png | both (default: svg)
       --background <color>   Solid background hex, or "transparent" (default)
+      --flat                 Flat pastel fill instead of the flare gradient
+      --colors <hexes>       Brand palette, comma-separated (e.g. #2a9d8f,#e9c46a)
+      --hue <0..360>         Lock every avatar to one brand hue (overrides --colors)
+      --no-initial           Face-only: gradient + eyes, no letter
       --mapping-version <n>  Pin the identity mapping version (default: latest)
   -i, --input <file>         Read seeds from a file (one per line)
       --label <text>         Accessible label (single-seed mode)
@@ -189,6 +210,10 @@ export function parseCli(argv: readonly string[], stdin?: () => string): ParsedC
         scale: { type: 'string' },
         format: { type: 'string' },
         background: { type: 'string' },
+        flat: { type: 'boolean' },
+        colors: { type: 'string' },
+        hue: { type: 'string' },
+        'no-initial': { type: 'boolean' },
         'mapping-version': { type: 'string' },
         input: { type: 'string', short: 'i' },
         label: { type: 'string' },
@@ -232,7 +257,25 @@ export function parseCli(argv: readonly string[], stdin?: () => string): ParsedC
   if (background !== undefined && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(background))
     return fail(`invalid --background "${background}" (expected a hex color like #f0f or #ff00aa, or "transparent")`)
 
-  const outDir = (values.out as string | undefined) ?? 'glyph-avatars'
+  const outDir = (values.out as string | undefined) ?? 'glyphkin-avatars'
+
+  let colors: string[] | undefined
+  if (values.colors !== undefined) {
+    colors = (values.colors as string).split(',').map((c) => c.trim()).filter((c) => c.length > 0)
+    for (const c of colors) {
+      if (!/^#([0-9a-f]{6})$/i.test(c)) return fail(`invalid --colors entry "${c}" (expected 6-digit hex like #2a9d8f)`)
+    }
+    if (colors.length === 0) colors = undefined
+  }
+
+  let hue: number | undefined
+  if (values.hue !== undefined) {
+    hue = Number(values.hue)
+    if (!Number.isFinite(hue) || hue < 0 || hue > 360)
+      return fail(`invalid --hue "${values.hue}" (expected a number 0..360)`)
+  }
+
+  const showInitial = values['no-initial'] === true ? false : undefined
 
   // --- resolve seeds ---
   let seeds: string[]
@@ -269,6 +312,10 @@ export function parseCli(argv: readonly string[], stdin?: () => string): ParsedC
     scale,
     format: format as Format,
     ...(background !== undefined ? { background } : {}),
+    ...(values.flat === true ? { flat: true } : {}),
+    ...(colors !== undefined ? { colors } : {}),
+    ...(hue !== undefined ? { hue } : {}),
+    ...(showInitial === false ? { showInitial: false } : {}),
     mappingVersion: mappingVersion as MappingVersion,
     outDir,
     ...(values.label !== undefined && !batch ? { label: values.label as string } : {}),
@@ -306,22 +353,22 @@ export async function run(
       write(HELP)
       return 0
     case 'version':
-      write(`glyph mapping version ${MAPPING_VERSION}\n`)
+      write(`glyphkin mapping version ${MAPPING_VERSION}\n`)
       return 0
     case 'error':
-      writeErr(`glyph: ${parsed.message}\n`)
+      writeErr(`glyphkin: ${parsed.message}\n`)
       return 1
     case 'generate': {
       try {
         const result = await generate(parsed.seeds, parsed.options)
         write(
-          `glyph: wrote ${result.entries.length} avatar(s) to ${result.outDir}` +
+          `glyphkin: wrote ${result.entries.length} avatar(s) to ${result.outDir}` +
             (result.manifestPath ? ` (manifest: ${result.manifestPath})` : '') +
             '\n',
         )
         return 0
       } catch (err) {
-        writeErr(`glyph: ${err instanceof Error ? err.message : String(err)}\n`)
+        writeErr(`glyphkin: ${err instanceof Error ? err.message : String(err)}\n`)
         return 1
       }
     }

@@ -30,7 +30,10 @@ export type {
   LinearWash,
   RadialFlare,
   OutlineTreatment,
+  ColorOptions,
 } from './core/palette'
+export { PRESET_PALETTES } from './core/presets'
+export type { PresetPaletteName } from './core/presets'
 
 // Geometry & compositing (U4)
 export { composeGlyph } from './core/compose'
@@ -46,5 +49,5 @@ export {
 export { LETTERFORM_KEYS } from './assets/letterforms'
 
 // Static renderer (U5) — the primary render entry point
-export { renderGlyphSvg, renderGlyph, renderScene, serializeGlyph } from './core/render'
+export { renderGlyphSvg, renderGlyph, renderScene, serializeGlyph, glyphDataUri } from './core/render'
 export type { RenderOptions, RenderedGlyph } from './core/render'
