@@ -81,7 +81,7 @@ header.hero {
   min-height: 320px;
 }
 
-/* Crisp: the glyph is vector SVG. Only a light, tight shadow — no big blur that
+/* Crisp: the letterface is vector SVG. Only a light, tight shadow — no big blur that
    would rasterize the shape into a soft, grainy layer. */
 .stage .avatar {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));

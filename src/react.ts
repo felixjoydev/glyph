@@ -1,23 +1,23 @@
 /**
- * Glyph React wrapper — the `./react` subpath.
+ * Letterface React wrapper — the `./react` subpath.
  *
- * A server-safe static `<Glyph>` and a `<GlyphProvider>` default (U6), plus the
- * opt-in `"use client"` `<AnimatedGlyph>` (U8/U9). Everything builds on the
+ * A server-safe static `<Letterface>` and a `<LetterfaceProvider>` default (U6), plus the
+ * opt-in `"use client"` `<AnimatedLetterface>` (U8/U9). Everything builds on the
  * framework-agnostic core (`.`); React and motion never leak back into it.
  */
 
 // Static wrapper + provider (U6)
-export { Glyph } from './react/Glyph'
-export type { GlyphProps } from './react/Glyph'
-export { GlyphAvatar } from './react/GlyphAvatar'
-export type { GlyphAvatarProps } from './react/GlyphAvatar'
-export { GlyphProvider, useGlyphDefaults, GLYPH_DEFAULTS } from './react/GlyphProvider'
-export type { GlyphProviderProps, GlyphDefaults, GlyphMode } from './react/GlyphProvider'
+export { Letterface } from './react/Letterface'
+export type { LetterfaceProps } from './react/Letterface'
+export { LetterfaceAvatar } from './react/LetterfaceAvatar'
+export type { LetterfaceAvatarProps } from './react/LetterfaceAvatar'
+export { LetterfaceProvider, useLetterfaceDefaults, LETTERFACE_DEFAULTS } from './react/LetterfaceProvider'
+export type { LetterfaceProviderProps, LetterfaceDefaults, LetterfaceMode } from './react/LetterfaceProvider'
 
 // Animated layer (U8/U9)
-export { AnimatedGlyph } from './react/AnimatedGlyph'
-export type { AnimatedGlyphProps } from './react/AnimatedGlyph'
-export { resolveMotion, usePrefersReducedMotion, useGlyphMotion } from './react/useGlyphMotion'
-export type { GlyphContextMode, EffectiveMotion, GlyphMotion } from './react/useGlyphMotion'
+export { AnimatedLetterface } from './react/AnimatedLetterface'
+export type { AnimatedLetterfaceProps } from './react/AnimatedLetterface'
+export { resolveMotion, usePrefersReducedMotion, useLetterfaceMotion } from './react/useLetterfaceMotion'
+export type { LetterfaceContextMode, EffectiveMotion, LetterfaceMotion } from './react/useLetterfaceMotion'
 // Goo-morph internals (buildGooFilter, GOO_* timings) stay module-private; they
-// are implementation details of <AnimatedGlyph>, not public API.
+// are implementation details of <AnimatedLetterface>, not public API.

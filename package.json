@@ -1,15 +1,15 @@
 {
-  "name": "glyphkin",
+  "name": "letterface",
   "version": "0.1.1",
   "description": "Deterministic letter-creature avatars: a seed becomes an initial + eyes on a soft, legible gradient. Framework-agnostic core, React components, and CLI. Brand colors, animation, and image fallback are opt-in.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/felixjoydev/glyphkin.git"
+    "url": "git+https://github.com/felixjoydev/letterface.git"
   },
-  "homepage": "https://github.com/felixjoydev/glyphkin#readme",
+  "homepage": "https://github.com/felixjoydev/letterface#readme",
   "bugs": {
-    "url": "https://github.com/felixjoydev/glyphkin/issues"
+    "url": "https://github.com/felixjoydev/letterface/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -23,7 +23,7 @@
     "fallback"
   ],
   "bin": {
-    "glyphkin": "./dist/bin.js"
+    "letterface": "./dist/bin.js"
   },
   "exports": {
     ".": {

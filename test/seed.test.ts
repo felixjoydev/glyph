@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  deriveGlyph,
+  deriveLetterface,
   normalizeSeed,
   firstLetterKey,
   fnv1a32,
@@ -94,15 +94,15 @@ describe('fnv1a32 + mulberry32 primitives', () => {
   })
 })
 
-describe('deriveGlyph — determinism & identity (AE1, R1, R2)', () => {
+describe('deriveLetterface — determinism & identity (AE1, R1, R2)', () => {
   it('is deterministic: same seed -> deeply equal descriptor across runs', () => {
-    expect(deriveGlyph('John Smith')).toEqual(deriveGlyph('John Smith'))
-    expect(deriveGlyph('john@example.com')).toEqual(deriveGlyph('john@example.com'))
+    expect(deriveLetterface('John Smith')).toEqual(deriveLetterface('John Smith'))
+    expect(deriveLetterface('john@example.com')).toEqual(deriveLetterface('john@example.com'))
   })
 
   it('AE1: "John Smith" and "John Doe" share the letter J but differ in eyes and gradient', () => {
-    const smith = deriveGlyph('John Smith')
-    const doe = deriveGlyph('John Doe')
+    const smith = deriveLetterface('John Smith')
+    const doe = deriveLetterface('John Doe')
     expect(smith.letter).toBe('j')
     expect(doe.letter).toBe('j')
     expect(smith.isPlaceholder).toBe(false)
@@ -115,21 +115,21 @@ describe('deriveGlyph — determinism & identity (AE1, R1, R2)', () => {
   })
 
   it('R17: casing / surrounding whitespace does not change the descriptor', () => {
-    const base = deriveGlyph('john')
-    expect(deriveGlyph(' John ')).toEqual(base)
-    expect(deriveGlyph('JOHN')).toEqual(base)
-    expect(deriveGlyph('  JoHn')).toEqual(base)
+    const base = deriveLetterface('john')
+    expect(deriveLetterface(' John ')).toEqual(base)
+    expect(deriveLetterface('JOHN')).toEqual(base)
+    expect(deriveLetterface('  JoHn')).toEqual(base)
   })
 
   it('reports the mapping version and a resolved eyeVariant from the registry', () => {
-    const d = deriveGlyph('Zoe')
+    const d = deriveLetterface('Zoe')
     expect(d.version).toBe(MAPPING_VERSION)
     expect(eyeVariants(MAPPING_VERSION)).toContain(d.eyeVariant)
     expect(d.eyeVariant).toBe(eyeVariants(MAPPING_VERSION)[d.eyeIndex])
   })
 
   it('draws all six gradient params in [0, 1)', () => {
-    const g = deriveGlyph('Priya').gradient
+    const g = deriveLetterface('Priya').gradient
     for (const key of ['hue', 'hueSpread', 'chroma', 'lightness', 'angle', 'variant'] as const) {
       expect(g[key], key).toBeGreaterThanOrEqual(0)
       expect(g[key], key).toBeLessThan(1)
@@ -137,41 +137,41 @@ describe('deriveGlyph — determinism & identity (AE1, R1, R2)', () => {
   })
 })
 
-describe('deriveGlyph — placeholder (AE7, R18)', () => {
-  const fixed = deriveGlyph('')
+describe('deriveLetterface — placeholder (AE7, R18)', () => {
+  const fixed = deriveLetterface('')
 
   it('empty, whitespace, null, and undefined all resolve to the same fixed placeholder', () => {
-    expect(deriveGlyph('   ')).toEqual(fixed)
-    expect(deriveGlyph(null)).toEqual(fixed)
-    expect(deriveGlyph(undefined)).toEqual(fixed)
+    expect(deriveLetterface('   ')).toEqual(fixed)
+    expect(deriveLetterface(null)).toEqual(fixed)
+    expect(deriveLetterface(undefined)).toEqual(fixed)
     expect(fixed.isPlaceholder).toBe(true)
     expect(fixed.letter).toBeNull()
   })
 
   it('non-Latin or letterless seeds fall back to the same fixed placeholder', () => {
-    expect(deriveGlyph('123')).toEqual(fixed)
-    expect(deriveGlyph('!!!')).toEqual(fixed)
-    expect(deriveGlyph('你好')).toEqual(fixed) // 你好
+    expect(deriveLetterface('123')).toEqual(fixed)
+    expect(deriveLetterface('!!!')).toEqual(fixed)
+    expect(deriveLetterface('你好')).toEqual(fixed) // 你好
   })
 
   it('a letter appearing after non-letters is NOT a placeholder', () => {
-    const d = deriveGlyph('123a')
+    const d = deriveLetterface('123a')
     expect(d.isPlaceholder).toBe(false)
     expect(d.letter).toBe('a')
   })
 
-  it('the placeholder still carries a concrete eye + gradient (fixed glyph, gradient, eyes)', () => {
+  it('the placeholder still carries a concrete eye + gradient (fixed letterface, gradient, eyes)', () => {
     expect(fixed.eyeVariant).toBeTruthy()
     expect(fixed.gradient.hue).toBeGreaterThanOrEqual(0)
   })
 })
 
-describe('deriveGlyph — distribution & same-initial spread (R3)', () => {
+describe('deriveLetterface — distribution & same-initial spread (R3)', () => {
   it('spreads eye variants across many same-initial seeds (no digit-slice artifact)', () => {
     const counts = new Map<number, number>()
     const N = 400
     for (let i = 0; i < N; i++) {
-      const d = deriveGlyph(`aaa${i}`) // all first-letter "a"
+      const d = deriveLetterface(`aaa${i}`) // all first-letter "a"
       expect(d.letter).toBe('a')
       counts.set(d.eyeIndex, (counts.get(d.eyeIndex) ?? 0) + 1)
     }
@@ -186,7 +186,7 @@ describe('deriveGlyph — distribution & same-initial spread (R3)', () => {
   it('gradient hue is well spread across seeds (mean near 0.5)', () => {
     let sum = 0
     const N = 500
-    for (let i = 0; i < N; i++) sum += deriveGlyph(`user-${i}`).gradient.hue
+    for (let i = 0; i < N; i++) sum += deriveLetterface(`user-${i}`).gradient.hue
     const mean = sum / N
     expect(mean).toBeGreaterThan(0.35)
     expect(mean).toBeLessThan(0.65)
@@ -196,7 +196,7 @@ describe('deriveGlyph — distribution & same-initial spread (R3)', () => {
     // If the two lanes were the same draw, eyeIndex would track hue buckets.
     const rows: Array<{ eye: number; hue: number }> = []
     for (let i = 0; i < 300; i++) {
-      const d = deriveGlyph(`corr-${i}`)
+      const d = deriveLetterface(`corr-${i}`)
       rows.push({ eye: d.eyeIndex, hue: d.gradient.hue })
     }
     // For each eye index, hue should still range widely (not collapse to a band).

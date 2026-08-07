@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
-import { renderGlyphSvg } from '../src/core/render'
+import { renderLetterfaceSvg } from '../src/core/render'
 import { MAPPING_VERSION } from '../src/core/version'
 import type { Shape } from '../src/core/types'
 
@@ -26,7 +26,7 @@ const root = join(here, '..')
 const OUT = join(root, 'test/__fixtures__/corpus.json')
 
 /** Fixed identity namespace so the SVG string is fully deterministic. */
-const ID_PREFIX = 'glyph'
+const ID_PREFIX = 'letterface'
 const SIZE = 128
 
 /** Representative seeds: names, email, UUID, empty/whitespace, non-Latin, diacritic, same-initial pairs, letterless. */
@@ -62,7 +62,7 @@ function resvgVersion(): string {
 
 function main(): void {
   const entries = SEEDS.map(({ seed, shape }) => {
-    const svg = renderGlyphSvg({ seed, shape, size: SIZE, idPrefix: ID_PREFIX })
+    const svg = renderLetterfaceSvg({ seed, shape, size: SIZE, idPrefix: ID_PREFIX })
     const png = new Resvg(svg, { fitTo: { mode: 'width', value: SIZE } }).render().asPng()
     return { seed, shape, svgSha256: sha256(svg), pngSha256: sha256(png) }
   })
@@ -82,7 +82,7 @@ function main(): void {
 
   writeFileSync(OUT, `${JSON.stringify(corpus, null, 2)}\n`, 'utf8')
   // eslint-disable-next-line no-console
-  console.log(`glyph build-corpus: wrote ${entries.length} entries -> ${OUT} (png platform ${corpus.png.platform}, resvg ${corpus.png.resvgVersion})`)
+  console.log(`letterface build-corpus: wrote ${entries.length} entries -> ${OUT} (png platform ${corpus.png.platform}, resvg ${corpus.png.resvgVersion})`)
 }
 
 main()

@@ -4,7 +4,7 @@
  * Each version's tables are **immutable and append-only**: never reorder or
  * remove an entry within a published version, because the index into `eyes` is
  * the seed→eye contract. Growing a set (new eyes, new letters, new palette
- * behavior) ships as a NEW version key, so upgrading Glyph never silently
+ * behavior) ships as a NEW version key, so upgrading Letterface never silently
  * changes an existing avatar. A version-freeze test (U10) enforces this.
  *
  * The v1 baseline is **provisional** until the author's final art lands; the
@@ -73,7 +73,7 @@ export function getVersionTable(version: MappingVersion): VersionTable {
   const table = VERSION_TABLES[version]
   if (table === undefined) {
     throw new RangeError(
-      `glyphkin: unknown mapping version ${String(version)} (supported: ${Object.keys(VERSION_TABLES).join(', ')})`,
+      `letterface: unknown mapping version ${String(version)} (supported: ${Object.keys(VERSION_TABLES).join(', ')})`,
     )
   }
   return table

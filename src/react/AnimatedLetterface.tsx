@@ -1,33 +1,33 @@
 'use client'
 
 /**
- * `<AnimatedGlyph>` (U8 + U9) — the opt-in animated avatar.
+ * `<AnimatedLetterface>` (U8 + U9) — the opt-in animated avatar.
  *
  * Resolves effective motion by precedence (reduced-motion > per-instance mode >
  * solo/list context > provider default). When that resolves to `static` — incl.
  * `prefers-reduced-motion` and a runtime flip — it renders the exact static
- * `<Glyph>` (canonical frame, byte-identical, filter-free): a bypass, not a
+ * `<Letterface>` (canonical frame, byte-identical, filter-free): a bypass, not a
  * frozen animation (AE5). Otherwise it builds the animated SVG tree from the
  * SAME scene pieces the static path uses, adding CSS-only blink + living-gradient
  * drift.
  *
  * Live-typing transitions (F2/AE4): when the first initial changes, the outgoing
- * and incoming glyphs cross-fade inside one goo (metaball) filter — the letter
+ * and incoming letterfaces cross-fade inside one goo (metaball) filter — the letter
  * goo-morph. When only the eye variant changes (same initial), the eyes do a
  * blink-masked swap. Rapid input cancels the in-flight transition and restarts.
  */
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { deriveGlyph } from '../core/seed'
-import { composeGlyph } from '../core/compose'
-import { buildGlyphSvgPieces, outlineStroke } from '../core/render'
+import { deriveLetterface } from '../core/seed'
+import { composeLetterface } from '../core/compose'
+import { buildLetterfaceSvgPieces, outlineStroke } from '../core/render'
 import { renderEyeShape } from '../assets/eyes'
 import { CANONICAL_SIZE } from '../core/geometry'
-import type { GlyphDescriptor, Shape } from '../core/types'
-import { Glyph, type GlyphProps } from './Glyph'
-import { useGlyphDefaults, type GlyphMode } from './GlyphProvider'
-import { useGlyphMotion, type GlyphContextMode } from './useGlyphMotion'
-import { GLYPH_CLASS, GLYPH_MOTION_CSS } from './motion-css'
+import type { LetterfaceDescriptor, Shape } from '../core/types'
+import { Letterface, type LetterfaceProps } from './Letterface'
+import { useLetterfaceDefaults, type LetterfaceMode } from './LetterfaceProvider'
+import { useLetterfaceMotion, type LetterfaceContextMode } from './useLetterfaceMotion'
+import { LETTERFACE_CLASS, LETTERFACE_MOTION_CSS } from './motion-css'
 import { buildGooFilter, GOO_MORPH_MS, GOO_SWAP_MS } from './goo'
 
 // In-frame perspective tuning (canonical viewBox units; the viewBox is 100 wide).
@@ -52,12 +52,12 @@ const MARK_CY = 65
 /** Per-frame easing toward the target (spring-ish; higher = snappier). */
 const FOLLOW_EASE = 0.16
 
-/** Props for {@link AnimatedGlyph}. */
-export interface AnimatedGlyphProps extends GlyphProps {
+/** Props for {@link AnimatedLetterface}. */
+export interface AnimatedLetterfaceProps extends LetterfaceProps {
   /** Per-instance mode. Highest priority after reduced-motion. */
-  readonly mode?: GlyphMode
+  readonly mode?: LetterfaceMode
   /** Context placement: `solo` animates on interaction, `list` stays static. */
-  readonly context?: GlyphContextMode
+  readonly context?: LetterfaceContextMode
   /**
    * Cursor-follow tilt source. `hover` (default) tilts toward the pointer only
    * while it is over the avatar; `pointer` follows the cursor anywhere on the
@@ -71,25 +71,25 @@ export interface AnimatedGlyphProps extends GlyphProps {
 interface Transition {
   readonly kind: 'morph' | 'swap'
   readonly id: number
-  readonly from: GlyphDescriptor
+  readonly from: LetterfaceDescriptor
 }
 
-/** An opt-in animated Glyph avatar with reduced-motion + live-typing transitions. */
-export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
+/** An opt-in animated Letterface avatar with reduced-motion + live-typing transitions. */
+export function AnimatedLetterface(props: AnimatedLetterfaceProps): ReactNode {
   const { mode, context, seed, shape, size, label, background, flat, showInitial, mappingVersion, idPrefix, className, style } = props
   const track = props.track ?? 'hover'
-  const defaults = useGlyphDefaults()
+  const defaults = useLetterfaceDefaults()
   const colors = props.colors ?? defaults.colors
   const hue = props.hue ?? defaults.hue
   const autoId = useId()
-  const { effective } = useGlyphMotion({ mode, context })
+  const { effective } = useLetterfaceMotion({ mode, context })
   const prefix = idPrefix ?? autoId
   const resolvedShape: Shape = shape ?? defaults.shape
 
-  const descriptor = deriveGlyph(seed, mappingVersion)
+  const descriptor = deriveLetterface(seed, mappingVersion)
 
   // --- transition state (must be declared before any early return) ---
-  const prevRef = useRef<GlyphDescriptor>(descriptor)
+  const prevRef = useRef<LetterfaceDescriptor>(descriptor)
   const counterRef = useRef(0)
   const [tx, setTx] = useState<Transition | null>(null)
 
@@ -225,7 +225,7 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
   // Static / reduced-motion → the exact canonical frame (bypass, not freeze).
   if (effective === 'static') {
     return (
-      <Glyph
+      <Letterface
         seed={seed}
         shape={shape}
         size={size}
@@ -244,8 +244,8 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
   }
 
   const composeOpts = { shape: resolvedShape, colors, hue, showInitial }
-  const scene = composeGlyph(descriptor, composeOpts)
-  const pieces = buildGlyphSvgPieces(scene, {
+  const scene = composeLetterface(descriptor, composeOpts)
+  const pieces = buildLetterfaceSvgPieces(scene, {
     size,
     label,
     idPrefix: prefix,
@@ -255,7 +255,7 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
   const { eyes, mark, outline } = scene
 
   const interactive = effective === 'interactive'
-  const rootClass = [GLYPH_CLASS.root, interactive ? GLYPH_CLASS.interactive : GLYPH_CLASS.ambient, className]
+  const rootClass = [LETTERFACE_CLASS.root, interactive ? LETTERFACE_CLASS.interactive : LETTERFACE_CLASS.ambient, className]
     .filter(Boolean)
     .join(' ')
 
@@ -278,7 +278,7 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
   // Derive the goo id from the already-sanitized clip id so a caller-supplied
   // idPrefix can't inject markup through the goo filter def.
   const gooId = `${pieces.clipId.replace(/-clip$/, '')}-goo`
-  const fromScene = morphing ? composeGlyph(tx.from, composeOpts) : null
+  const fromScene = morphing ? composeLetterface(tx.from, composeOpts) : null
 
   const eyeGroups = (swap: boolean): ReactNode =>
     eyes.centers.map((c, i) => (
@@ -287,7 +287,7 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
             outside the blink group so it never fights the blink CSS transform. */}
         <g ref={i === 0 ? leftEyeRef : rightEyeRef}>
           <g
-            className={swap ? GLYPH_CLASS.eyeSwap : GLYPH_CLASS.eye}
+            className={swap ? LETTERFACE_CLASS.eyeSwap : LETTERFACE_CLASS.eye}
             dangerouslySetInnerHTML={{ __html: renderEyeShape(eyes.variant, eyes.scale) }}
           />
         </g>
@@ -296,13 +296,13 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
 
   return (
     <svg ref={svgRef} {...rootAttrs} className={rootClass} style={style} {...(interactive ? { tabIndex: 0 } : {})}>
-      <style dangerouslySetInnerHTML={{ __html: GLYPH_MOTION_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: LETTERFACE_MOTION_CSS }} />
       {label ? <title>{label}</title> : null}
       <defs dangerouslySetInnerHTML={{ __html: pieces.defs + (morphing ? buildGooFilter(gooId) : '') }} />
       {background ? <rect width={CANONICAL_SIZE} height={CANONICAL_SIZE} fill={background} /> : null}
       <g clipPath={`url(#${pieces.clipId})`}>
         <g dangerouslySetInnerHTML={{ __html: pieces.backdropRect + pieces.washRect }} />
-        <g className={GLYPH_CLASS.flare} dangerouslySetInnerHTML={{ __html: pieces.flareRects }} />
+        <g className={LETTERFACE_CLASS.flare} dangerouslySetInnerHTML={{ __html: pieces.flareRects }} />
         <g dangerouslySetInnerHTML={{ __html: pieces.shadeRect }} />
       </g>
 
@@ -313,12 +313,12 @@ export function AnimatedGlyph(props: AnimatedGlyphProps): ReactNode {
           <>
             <g ref={markRef} fill={pieces.markFill} filter={`url(#${gooId})`}>
               <g transform={fromScene.mark.transform}>
-                <g className={GLYPH_CLASS.morphOut}>
+                <g className={LETTERFACE_CLASS.morphOut}>
                   <path d={fromScene.mark.path} fillRule={fromScene.mark.fillRule} />
                 </g>
               </g>
               <g transform={mark.transform}>
-                <g className={GLYPH_CLASS.morphIn}>
+                <g className={LETTERFACE_CLASS.morphIn}>
                   <path d={mark.path} fillRule={mark.fillRule} />
                 </g>
               </g>

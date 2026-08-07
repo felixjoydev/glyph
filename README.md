@@ -1,11 +1,11 @@
-# Glyphkin
+# Letterface
 
 **Deterministic letter-creature avatars.** A seed — a name, email, or id — becomes
 a white first-initial and a pair of eyes (a little character) on a soft, glowing
 **flare** gradient, framed in the shape you choose. The same seed always produces
 the same avatar, offline, with no stored state.
 
-Glyph renders **static by default** (cheap enough for a dense list, works in
+Letterface renders **static by default** (cheap enough for a dense list, works in
 no-JS contexts) and lets you **opt into animation** — blinking eyes, a gooey
 letter-morph, and a living gradient — by flipping one flag.
 
@@ -15,7 +15,7 @@ letter-morph, and a living gradient — by flipping one flag.
 ## Install
 
 ```sh
-npm install glyphkin
+npm install letterface
 ```
 
 `react` / `react-dom` are optional peers (only needed for the `./react` wrapper).
@@ -23,40 +23,40 @@ npm install glyphkin
 
 ## Three surfaces
 
-Glyphkin is one package with three subpath entries:
+Letterface is one package with three subpath entries:
 
 | Import | What it is |
 | --- | --- |
-| `glyphkin` | The framework-agnostic **core**. Turns a seed into a deterministic static SVG string. Zero runtime dependencies. |
-| `glyphkin/react` | A **React** wrapper: a server-safe `<Glyph>`, a `<GlyphProvider>` default, and an opt-in `"use client"` `<AnimatedGlyph>`. |
-| `glyphkin/cli` | A **batch CLI** (`glyphkin`): one or many seeds → deterministic SVG/PNG files. |
+| `letterface` | The framework-agnostic **core**. Turns a seed into a deterministic static SVG string. Zero runtime dependencies. |
+| `letterface/react` | A **React** wrapper: a server-safe `<Letterface>`, a `<LetterfaceProvider>` default, and an opt-in `"use client"` `<AnimatedLetterface>`. |
+| `letterface/cli` | A **batch CLI** (`letterface`): one or many seeds → deterministic SVG/PNG files. |
 
 ```ts
-import { renderGlyphSvg } from 'glyphkin'
+import { renderLetterfaceSvg } from 'letterface'
 
-const svg = renderGlyphSvg({ seed: 'John Smith', shape: 'squircle', size: 128 })
+const svg = renderLetterfaceSvg({ seed: 'John Smith', shape: 'squircle', size: 128 })
 ```
 
 ```tsx
-import { Glyph } from 'glyphkin/react'
+import { Letterface } from 'letterface/react'
 
-<Glyph seed="john@example.com" shape="circle" label="John Smith" />
+<Letterface seed="john@example.com" shape="circle" label="John Smith" />
 ```
 
 ```sh
-npx glyphkin "John Smith" --shape squircle --format both -o ./avatars
-cat guests.txt | npx glyphkin --format png -o ./avatars   # batch, one seed per line
+npx letterface "John Smith" --shape squircle --format both -o ./avatars
+cat guests.txt | npx letterface --format png -o ./avatars   # batch, one seed per line
 ```
 
 ## Static vs. animated
 
 - **Static** is the default and the fallback. No runtime JavaScript once rendered.
-- **Animated** is opt-in per instance, or app-wide via `<GlyphProvider>` with
+- **Animated** is opt-in per instance, or app-wide via `<LetterfaceProvider>` with
   per-instance overrides. It automatically falls back to static when the viewer
   has `prefers-reduced-motion` set.
 
 Mode precedence (highest wins): `reduced-motion` → per-instance `mode` →
-`solo`/`list` context → `<GlyphProvider>` default.
+`solo`/`list` context → `<LetterfaceProvider>` default.
 
 ## Playground
 
@@ -85,13 +85,13 @@ seed-derived look, unchanged.
 **Fill** — gradient (default) or a flat pastel:
 
 ```tsx
-<Glyph seed="ada@corp.com" flat />
+<Letterface seed="ada@corp.com" flat />
 ```
 
 **Face-only** — hide the initial, keep the gradient + eyes:
 
 ```tsx
-<Glyph seed="ada@corp.com" showInitial={false} />
+<Letterface seed="ada@corp.com" showInitial={false} />
 ```
 
 **Custom colors (brand theming)** — pass your brand palette (or lock a single
@@ -100,12 +100,12 @@ colors instead of the full spectrum; the dark mark's contrast is re-solved so it
 stays legible.
 
 ```tsx
-import { Glyph } from 'glyphkin/react'
-import { PRESET_PALETTES } from 'glyphkin'
+import { Letterface } from 'letterface/react'
+import { PRESET_PALETTES } from 'letterface'
 
-<Glyph seed="ada" colors={['#0d9488', '#14b8a6', '#5eead4']} />  // brand palette
-<Glyph seed="ada" hue={210} />                                   // single-hue lock
-<Glyph seed="ada" colors={PRESET_PALETTES.ocean} />              // a built-in preset
+<Letterface seed="ada" colors={['#0d9488', '#14b8a6', '#5eead4']} />  // brand palette
+<Letterface seed="ada" hue={210} />                                   // single-hue lock
+<Letterface seed="ada" colors={PRESET_PALETTES.ocean} />              // a built-in preset
 ```
 
 Built-in presets: `sunset` · `ocean` · `forest` · `berry` · `candy`.
@@ -114,18 +114,18 @@ Built-in presets: `sunset` · `ocean` · `forest` · `berry` · `candy`.
 (individual instances can still override):
 
 ```tsx
-<GlyphProvider colors={brandPalette}>
+<LetterfaceProvider colors={brandPalette}>
   <App />
-</GlyphProvider>
+</LetterfaceProvider>
 ```
 
 **Image with generated fallback** — the "show the photo, else a generated avatar"
 pattern in one component:
 
 ```tsx
-import { GlyphAvatar } from 'glyphkin/react'
+import { LetterfaceAvatar } from 'letterface/react'
 
-<GlyphAvatar src={user.photoUrl} name={user.name} size={40} />
+<LetterfaceAvatar src={user.photoUrl} name={user.name} size={40} />
 ```
 
 `src` renders when it loads; on a missing or broken image it falls back to the
@@ -135,17 +135,17 @@ are forwarded to the fallback.
 **`<img>` / CSS / no React** — get a data URI or a server endpoint:
 
 ```ts
-import { glyphDataUri, renderGlyphSvg } from 'glyphkin'
+import { letterfaceDataUri, renderLetterfaceSvg } from 'letterface'
 
-<img src={glyphDataUri({ seed: user.email, size: 64 })} />
+<img src={letterfaceDataUri({ seed: user.email, size: 64 })} />
 ```
 
 ```ts
 // Next.js route handler: app/avatar/[seed]/route.ts
-import { renderGlyphSvg } from 'glyphkin'
+import { renderLetterfaceSvg } from 'letterface'
 
 export function GET(_req: Request, { params }: { params: { seed: string } }) {
-  const svg = renderGlyphSvg({ seed: params.seed, size: 128 })
+  const svg = renderLetterfaceSvg({ seed: params.seed, size: 128 })
   return new Response(svg, {
     headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=31536000, immutable' },
   })
@@ -158,7 +158,7 @@ The CLI mirrors these: `--flat`, `--colors #2a9d8f,#e9c46a`, `--hue 210`, `--no-
 
 The seed → (letter, eye, gradient) mapping is **versioned and frozen**. Growing
 the letterform, eye, or palette sets ships behind a new mapping version, so
-upgrading Glyph never silently changes an existing avatar. Pin `mappingVersion`
+upgrading Letterface never silently changes an existing avatar. Pin `mappingVersion`
 to reproduce an avatar exactly.
 
 ## Canonical seed guidance
@@ -169,7 +169,7 @@ they stay consistent everywhere.
 
 ## Accessibility
 
-Pass a `label` (→ `role="img"` + accessible name). With no label, Glyph renders
+Pass a `label` (→ `role="img"` + accessible name). With no label, Letterface renders
 decoratively (`aria-hidden`) on the assumption the person's name is in adjacent
 text. Motion is disabled under `prefers-reduced-motion`.
 
@@ -182,4 +182,4 @@ SVGs into the typed path/anchor data the core ships.
 
 ## License
 
-MIT © Glyph contributors
+MIT © Letterface contributors

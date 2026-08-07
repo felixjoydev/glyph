@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { AnimatedGlyph, Glyph } from 'glyphkin/react'
-import { renderGlyphSvg, deriveGlyph, eyeVariants, type Shape } from 'glyphkin'
+import { AnimatedLetterface, Letterface } from 'letterface/react'
+import { renderLetterfaceSvg, deriveLetterface, eyeVariants, type Shape } from 'letterface'
 
 const SHAPES: Shape[] = ['squircle', 'circle', 'square', 'rounded']
 const MODES = [
@@ -67,7 +67,7 @@ export function App() {
     mode === 'solo' ? ({ context: 'solo' } as const) : ({ mode } as const)
 
   const source = useMemo(
-    () => renderGlyphSvg({ seed, shape, size: 128, label: seed || undefined, flat }),
+    () => renderLetterfaceSvg({ seed, shape, size: 128, label: seed || undefined, flat }),
     [seed, shape, flat],
   )
 
@@ -78,7 +78,7 @@ export function App() {
     const found = new Map<string, string>()
     for (let i = 0; found.size < variants.length && i < 100000; i++) {
       const s = `A${i}`
-      const d = deriveGlyph(s)
+      const d = deriveLetterface(s)
       if (d.letter === 'a' && !found.has(d.eyeVariant)) found.set(d.eyeVariant, s)
     }
     return variants.map((variant) => ({ variant, seed: found.get(variant) ?? 'A' }))
@@ -87,7 +87,7 @@ export function App() {
   return (
     <div className="wrap">
       <header className="hero">
-        <h1>Glyph Playground</h1>
+        <h1>Letterface Playground</h1>
         <p>
           Deterministic letter-creature avatars. Type a name to watch the letter
           goo-morph when its initial changes, the eyes blink-swap, and the flare
@@ -98,7 +98,7 @@ export function App() {
       <div className="grid-main">
         <section className="card stage">
           <div className="avatar" key={mode + shape}>
-            <AnimatedGlyph
+            <AnimatedLetterface
               seed={seed}
               shape={shape}
               size={size}
@@ -171,12 +171,12 @@ export function App() {
       <h2 className="section-title">Static vs. Animated (same identity)</h2>
       <div className="card compare">
         <div className="cell">
-          <Glyph seed={seed} shape={shape} size={140} label={seed || 'no name'} flat={flat} />
-          <span>&lt;Glyph&gt; · static · SSR-safe</span>
+          <Letterface seed={seed} shape={shape} size={140} label={seed || 'no name'} flat={flat} />
+          <span>&lt;Letterface&gt; · static · SSR-safe</span>
         </div>
         <div className="cell">
-          <AnimatedGlyph seed={seed} shape={shape} size={140} mode="animated" label={seed || 'no name'} flat={flat} />
-          <span>&lt;AnimatedGlyph&gt; · living</span>
+          <AnimatedLetterface seed={seed} shape={shape} size={140} mode="animated" label={seed || 'no name'} flat={flat} />
+          <span>&lt;AnimatedLetterface&gt; · living</span>
         </div>
       </div>
 
@@ -184,7 +184,7 @@ export function App() {
       <div className="gallery">
         {eyeSamples.map(({ variant, seed: s }) => (
           <div key={variant} className="tile" onClick={() => setSeed(s)} role="button" tabIndex={0}>
-            <AnimatedGlyph seed={s} shape={shape} size={84} context="solo" label={`${variant} eyes`} flat={flat} />
+            <AnimatedLetterface seed={s} shape={shape} size={84} context="solo" label={`${variant} eyes`} flat={flat} />
             <div className="name">{variant}</div>
           </div>
         ))}
@@ -194,7 +194,7 @@ export function App() {
       <div className="gallery">
         {SAMPLES.map((s, i) => (
           <div key={i} className="tile" onClick={() => setSeed(s)} role="button" tabIndex={0}>
-            <AnimatedGlyph seed={s} shape={shape} size={84} context="solo" label={s || 'no name'} flat={flat} />
+            <AnimatedLetterface seed={s} shape={shape} size={84} context="solo" label={s || 'no name'} flat={flat} />
             <div className="name">{s || '(empty → placeholder)'}</div>
           </div>
         ))}

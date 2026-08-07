@@ -12,11 +12,11 @@ import { join } from 'node:path'
  * (`.d.ts` / `.d.cts`). `react`, `react-dom`, `@resvg/resvg-js`, and `motion`
  * stay external so the core graph never bundles a framework or native module.
  *
- * The `./react` entry co-bundles `<GlyphProvider>` (a React context, hence a
+ * The `./react` entry co-bundles `<LetterfaceProvider>` (a React context, hence a
  * client feature) with the components, so the whole entry is a `"use client"`
  * boundary — injected below because esbuild strips top-level directives while
  * bundling. Consumers who want zero client JS (dense lists, no-JS contexts, RSC)
- * use the core `renderGlyphSvg()` string instead.
+ * use the core `renderLetterfaceSvg()` string instead.
  */
 
 async function prependUseClient(): Promise<void> {

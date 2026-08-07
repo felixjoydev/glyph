@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { renderGlyphSvg } from '../src/core/render'
-import { deriveGlyph } from '../src/core/seed'
+import { renderLetterfaceSvg } from '../src/core/render'
+import { deriveLetterface } from '../src/core/seed'
 import { eyeVariants, MAPPING_VERSION } from '../src/core/version'
 import type { Shape } from '../src/core/types'
 
@@ -26,7 +26,7 @@ const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex
 describe('version freeze — growing a set never changes existing avatars (AE8, R19)', () => {
   it('every v1 corpus avatar re-renders byte-identically at its pinned version', () => {
     for (const entry of corpus.entries) {
-      const svg = renderGlyphSvg({
+      const svg = renderLetterfaceSvg({
         seed: entry.seed,
         shape: entry.shape,
         size: corpus.size,
@@ -41,7 +41,7 @@ describe('version freeze — growing a set never changes existing avatars (AE8, 
     const v1Eyes = eyeVariants(1)
     const grown = [...v1Eyes, 'future-a', 'future-b'] // append-only
     for (const entry of corpus.entries) {
-      const d = deriveGlyph(entry.seed, 1)
+      const d = deriveLetterface(entry.seed, 1)
       // The variant a v1 descriptor names lives at the same index in the grown table.
       expect(grown[d.eyeIndex]).toBe(d.eyeVariant)
       expect(v1Eyes[d.eyeIndex]).toBe(d.eyeVariant)
@@ -54,7 +54,7 @@ describe('version freeze — growing a set never changes existing avatars (AE8, 
     const v1Eyes = eyeVariants(1)
     const reordered = [...v1Eyes].reverse()
     const changed = corpus.entries.some((entry) => {
-      const d = deriveGlyph(entry.seed, 1)
+      const d = deriveLetterface(entry.seed, 1)
       return reordered[d.eyeIndex] !== d.eyeVariant
     })
     expect(changed).toBe(true)

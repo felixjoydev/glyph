@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { generate, parseCli, outputHash, run, type CliOptions } from '../src/cli/index'
-import { renderGlyphSvg } from '../src/core/render'
+import { renderLetterfaceSvg } from '../src/core/render'
 
 let dir: string
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'glyph-cli-'))
+  dir = mkdtempSync(join(tmpdir(), 'letterface-cli-'))
 })
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
@@ -89,7 +89,7 @@ describe('generate — SVG output (F3, R15, R16)', () => {
     expect(res.entries).toHaveLength(1)
     const file = join(dir, res.entries[0]!.files.svg!)
     const written = readFileSync(file, 'utf8')
-    const expected = renderGlyphSvg({
+    const expected = renderLetterfaceSvg({
       seed: 'John Smith',
       shape: 'squircle',
       size: 128,
@@ -103,7 +103,7 @@ describe('generate — SVG output (F3, R15, R16)', () => {
     const res = await generate(seeds, opts({ manifestPath: join(dir, 'manifest.json') }))
     // hash-named files, never the raw seed
     for (const e of res.entries) {
-      expect(e.files.svg).toMatch(/^glyphkin-[0-9a-f]{16}\.svg$/)
+      expect(e.files.svg).toMatch(/^letterface-[0-9a-f]{16}\.svg$/)
       expect(e.files.svg).not.toContain('@')
     }
     const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
@@ -128,15 +128,15 @@ describe('generate — SVG output (F3, R15, R16)', () => {
   it('AE8: pinning --mapping-version reproduces a v1 avatar', async () => {
     const res = await generate(['john'], opts({ mappingVersion: 1 }))
     const written = readFileSync(join(dir, res.entries[0]!.files.svg!), 'utf8')
-    const expected = renderGlyphSvg({ seed: 'john', shape: 'squircle', size: 128, mappingVersion: 1, idPrefix: `g${outputHash('john', opts({ mappingVersion: 1 }))}` })
+    const expected = renderLetterfaceSvg({ seed: 'john', shape: 'squircle', size: 128, mappingVersion: 1, idPrefix: `g${outputHash('john', opts({ mappingVersion: 1 }))}` })
     expect(written).toBe(expected)
   })
 })
 
 describe('generate — PNG output (R16)', () => {
   it('rasterizes a correctly-sized PNG that is byte-identical across runs', async () => {
-    const a = mkdtempSync(join(tmpdir(), 'glyph-a-'))
-    const b = mkdtempSync(join(tmpdir(), 'glyph-b-'))
+    const a = mkdtempSync(join(tmpdir(), 'letterface-a-'))
+    const b = mkdtempSync(join(tmpdir(), 'letterface-b-'))
     try {
       const resA = await generate(['Zoe'], opts({ outDir: a, format: 'png', size: 64 }))
       const resB = await generate(['Zoe'], opts({ outDir: b, format: 'png', size: 64 }))

@@ -7,7 +7,7 @@ import {
   supportedLetters,
   isSupportedVersion,
 } from '../src/core/version'
-import { deriveGlyph } from '../src/core/seed'
+import { deriveLetterface } from '../src/core/seed'
 
 describe('version registry (R19)', () => {
   it('exposes MAPPING_VERSION as the latest and defaults to it', () => {
@@ -56,7 +56,7 @@ describe('version freeze — appending never changes existing avatars (AE8, R19)
     // The v1 descriptor pins its eyeVariant by *value*, resolved against v1Eyes.
     const seeds = ['john', 'Zoe', 'a-really-long-name', 'priya@example.com']
     for (const seed of seeds) {
-      const d = deriveGlyph(seed) // pinned to MAPPING_VERSION (v1)
+      const d = deriveLetterface(seed) // pinned to MAPPING_VERSION (v1)
       // The variant the descriptor names still lives at the same index in v1's table.
       expect(v1Eyes[d.eyeIndex]).toBe(d.eyeVariant)
       // And appending to a future table never moves a v1 index.
@@ -65,8 +65,8 @@ describe('version freeze — appending never changes existing avatars (AE8, R19)
   })
 
   it('re-deriving a pinned-version avatar is stable', () => {
-    const a = deriveGlyph('john', 1)
-    const b = deriveGlyph('john', 1)
+    const a = deriveLetterface('john', 1)
+    const b = deriveLetterface('john', 1)
     expect(a).toEqual(b)
     expect(a.version).toBe(1)
   })

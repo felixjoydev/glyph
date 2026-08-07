@@ -108,7 +108,7 @@ export function oklchToHex(color: OklchColor): string {
 /** `#rrggbb` → sRGB (0..1). Useful for feeding hex back into APCA. */
 export function hexToSrgb(hex: string): Srgb {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (m === null) throw new RangeError(`glyphkin: not a 6-digit hex color: ${hex}`)
+  if (m === null) throw new RangeError(`letterface: not a 6-digit hex color: ${hex}`)
   const int = Number.parseInt(m[1]!, 16)
   return [((int >> 16) & 0xff) / 255, ((int >> 8) & 0xff) / 255, (int & 0xff) / 255]
 }
@@ -160,7 +160,7 @@ export function mixOklch(a: OklchColor, b: OklchColor, t: number): OklchColor {
 // ---------------------------------------------------------------------------
 // APCA (Accessible Perceptual Contrast Algorithm), APCA-W3 0.1.9 constants.
 // The legibility design signal for the white mark (R7). Returns Lc; magnitude
-// |Lc| ≥ ~60 is the glyph target.
+// |Lc| ≥ ~60 is the letterface target.
 // ---------------------------------------------------------------------------
 
 const APCA = {
@@ -192,7 +192,7 @@ function apcaLuminance([r, g, b]: Srgb): number {
 
 /**
  * APCA lightness contrast (Lc) of `text` over `bg`. Negative for light-on-dark
- * (Glyph's white-mark case); callers use the magnitude.
+ * (Letterface's white-mark case); callers use the magnitude.
  */
 export function apcaLc(text: Srgb, bg: Srgb): number {
   let txtY = apcaLuminance(text)

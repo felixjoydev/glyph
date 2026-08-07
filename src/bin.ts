@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The `glyph` executable. Kept separate from `./cli` so importing the library
+ * The `letterface` executable. Kept separate from `./cli` so importing the library
  * surface never runs a generation. Delegates to `run()`.
  */
 
@@ -11,7 +11,7 @@ run().then(
     process.exitCode = code
   },
   (err: unknown) => {
-    process.stderr.write(`glyphkin: ${err instanceof Error ? err.message : String(err)}\n`)
+    process.stderr.write(`letterface: ${err instanceof Error ? err.message : String(err)}\n`)
     process.exitCode = 1
   },
 )

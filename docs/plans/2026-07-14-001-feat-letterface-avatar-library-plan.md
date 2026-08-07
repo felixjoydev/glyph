@@ -1,16 +1,16 @@
 ---
-title: "feat: Glyph deterministic letter-creature avatar library"
+title: "feat: Letterface deterministic letter-creature avatar library"
 type: feat
 status: completed
 date: 2026-07-14
-origin: docs/brainstorms/2026-07-14-glyph-avatar-generator-requirements.md
+origin: docs/brainstorms/2026-07-14-letterface-avatar-generator-requirements.md
 ---
 
-# feat: Glyph deterministic letter-creature avatar library
+# feat: Letterface deterministic letter-creature avatar library
 
 ## Summary
 
-Build Glyph as a single zero-dependency TypeScript package with three subpath entries — a framework-agnostic render **core** (`.`), a **React** wrapper (`./react`), and a **CLI** (`./cli`). The core turns a normalized seed into a deterministic static SVG (hash → PRNG → eye + gradient lanes over an OKLCH-derived palette baked to sRGB hex); the React wrapper adds the opt-in animated layer (goo-crossfade morph, blink, living gradient) with CSS-first reduced-motion; the CLI rasterizes the *same* SVG to PNG deterministically with resvg.
+Build Letterface as a single zero-dependency TypeScript package with three subpath entries — a framework-agnostic render **core** (`.`), a **React** wrapper (`./react`), and a **CLI** (`./cli`). The core turns a normalized seed into a deterministic static SVG (hash → PRNG → eye + gradient lanes over an OKLCH-derived palette baked to sRGB hex); the React wrapper adds the opt-in animated layer (goo-crossfade morph, blink, living gradient) with CSS-first reduced-motion; the CLI rasterizes the *same* SVG to PNG deterministically with resvg.
 
 ---
 
@@ -58,7 +58,7 @@ This plan satisfies the origin requirements R1–R21 (see origin). Grouped by th
 *(plan-local implementation sequencing)*
 - `flubber`/path-interpolation morph as a high-fidelity alternative to goo-crossfade: separate follow-up, only if a future mode wants precise vector tweening.
 - A headless-browser (Playwright) CLI renderer for exact runtime parity: follow-up; resvg is the v1 default.
-- Splitting into a monorepo of separate packages (`@glyph/core`, `@glyph/react`, …): only if the single-package-with-subpaths outgrows itself.
+- Splitting into a monorepo of separate packages (`@letterface/core`, `@letterface/react`, …): only if the single-package-with-subpaths outgrows itself.
 - Final production A–Z + eye art and the production palette values: author-supplied; this plan ships a small placeholder set to develop against.
 
 ---
@@ -68,7 +68,7 @@ This plan satisfies the origin requirements R1–R21 (see origin). Grouped by th
 ### Relevant Code and Patterns
 
 Greenfield repo — no existing code to extend. Existing artifacts that constrain the build:
-- `assets/letterforms/README.md`, `assets/eyes/README.md`, `assets/references/README.md` — the author-facing asset contract (shared square viewBox, flat `currentColor`/`#fff` fills, eyes as a separate layer placed against a per-glyph eye-anchor, white-mark-with-outline).
+- `assets/letterforms/README.md`, `assets/eyes/README.md`, `assets/references/README.md` — the author-facing asset contract (shared square viewBox, flat `currentColor`/`#fff` fills, eyes as a separate layer placed against a per-letterface eye-anchor, white-mark-with-outline).
 - DiceBear (`@dicebear/*`) is the closest architecture analog (framework-agnostic core + converter + CLI, versioned immutable style tables, byte-identical output). It is an **architecture reference only** — no code or assets are copied from it, nor from facehash / outpacelabs-avatars / oreo-design-avatar (origin constraint).
 
 ### Institutional Learnings
@@ -78,9 +78,9 @@ Greenfield repo — no existing code to extend. Existing artifacts that constrai
 ### External References
 
 - Seeding: hash-then-PRNG (FNV-1a → mulberry32), draw lanes sequentially; never digit-slice a weak hash. bryc PRNG collection; DiceBear derivation.
-- Color: OKLCH for perceptual lightness; serialize to sRGB hex in emitted SVG (rasterizers don't parse `oklch()`); `culori` used only in build/CLI/react, never the core. APCA magnitude as the legibility design signal (Lc ≥ ~60 for the glyph), WCAG 2 as the documented fallback.
+- Color: OKLCH for perceptual lightness; serialize to sRGB hex in emitted SVG (rasterizers don't parse `oklch()`); `culori` used only in build/CLI/react, never the core. APCA magnitude as the legibility design signal (Lc ≥ ~60 for the letterface), WCAG 2 as the documented fallback.
 - Goo: `feGaussianBlur`+`feColorMatrix`; `color-interpolation-filters="sRGB"`; wide filter region; animate child transforms not the blur; < ~6 animated primitives; Safari-iOS alpha multiplier ≤ 20.
-- Rasterization: `@resvg/resvg-js` (2.6.x) renders native SVG filters faithfully and is cross-platform deterministic; vector glyph paths (not `<text>`) make raster font-independent.
+- Rasterization: `@resvg/resvg-js` (2.6.x) renders native SVG filters faithfully and is cross-platform deterministic; vector letterface paths (not `<text>`) make raster font-independent.
 - Packaging: subpath `exports` with types-first ordering, dual `.d.ts`/`.d.cts`, `sideEffects:false`, React optional peer, motion lazy-loaded; gate with `publint` + `@arethetypeswrong/cli`. `tsup` multi-entry (esbuild) with `isolatedDeclarations`.
 - Accessibility: CSS-first `@media (prefers-reduced-motion)` so SSR first paint is correct; JS hook (`useSyncExternalStore`, server snapshot = reduced) only to halt JS loops. Avatar `role="img"` + label, or `aria-hidden` decorative default.
 
@@ -94,7 +94,7 @@ Greenfield repo — no existing code to extend. Existing artifacts that constrai
 - **OKLCH authoring → sRGB-hex output**: perceptual lightness control for the flare and the legibility floor, but hex in the SVG so rasterizers and no-JS contexts render identically. Oklab↔sRGB math inlined in the core (zero-dep); `culori` only in build/CLI/react. Emitted hex is quantized to 8-bit through a fixed, **engine-independent rule** (not raw `Math.cbrt`/`pow` output), so the SVG string is byte-identical across JS engines and CPU arches; a dev-time differential test asserts the inlined OKLCH→hex equals `culori` for a sample of inputs before U10 freezes it.
 - **White mark + conditional outline, filter-free**: keep the mark pure white (R4); when APCA magnitude under the mark drops below the floor, add a plain stroke / soft-shadow outline (not a blur filter) so the static + PNG paths stay deterministic. Evaluated **once per seed** against the palette's lightest stop, so it's stable under the living gradient.
 - **Canonical static frame**: one shared frozen pose (open eyes at the neutral anchor, gradient phase 0) is the single source rendered by static mode, the reduced-motion fallback, and the CLI — so all three derive from the **same byte-identical SVG source** for a seed (AE1/AE5/F3), and the CLI PNG is byte-reproducible per pinned resvg version. (Browser-rendered SVG and resvg-rendered PNG share the same *identity*, not identical pixels — different rasterizers; the guarantee is SVG-source equality + per-version PNG reproducibility, not cross-renderer pixel equality.)
-- **Goo-crossfade for the letter morph**: render outgoing + incoming glyph in one goo-filtered group and cross-fade transform/opacity; cheaper and more on-brand than path interpolation, no extra dependency. Under reduced-motion the animated component renders the **filter-free canonical frame** (bypasses the goo entirely), matching the static component and CLI byte-for-byte — a resting blur filter is not pixel-equal to the filter-free frame, so it is bypassed, not merely paused.
+- **Goo-crossfade for the letter morph**: render outgoing + incoming letterface in one goo-filtered group and cross-fade transform/opacity; cheaper and more on-brand than path interpolation, no extra dependency. Under reduced-motion the animated component renders the **filter-free canonical frame** (bypasses the goo entirely), matching the static component and CLI byte-for-byte — a resting blur filter is not pixel-equal to the filter-free frame, so it is bypassed, not merely paused.
 - **Eye-variant change = blink-masked swap**: discrete eye SVGs can't tween cleanly, so on an eye-variant change the eyes blink closed and reopen as the new shape; the letter goo-morphs only when the first initial changes.
 - **Mode precedence (spec gap, now fixed)**: `reduced-motion` > per-instance mode > `solo`/`list` context > app-wide default. `solo`/`list` are overridable defaults, not hard locks.
 - **Animation CSS/WAAPI-first**: blink + gradient drift are pure CSS/WAAPI (no JS runtime, GPU-friendly, reduced-motion via media query); Framer Motion (`motion`, lazy via `LazyMotion`) is reserved for the richer interactive path and never lands in the core or static bundle.
@@ -117,7 +117,7 @@ Greenfield repo — no existing code to extend. Existing artifacts that constrai
 - Exact APCA threshold and outline weight/opacity/blur — tune against the real palette range and the pale-peach reference case (U3).
 - Exact goo `stdDeviation` / `feColorMatrix` alpha threshold and the safe-zone padding needed to contain goo spread in circle frames — tune during U9/U10.
 - Idle-resume debounce duration and living-gradient timeline behavior during typing — settle during U9.
-- Final asset-build step shape (how author SVGs in `assets/` become typed path/anchor data) — decide in U4 against the first real glyph drop.
+- Final asset-build step shape (how author SVGs in `assets/` become typed path/anchor data) — decide in U4 against the first real letterface drop.
 - Which single CI platform/arch mints the committed golden PNG hashes (recorded in `corpus.json`); contributors on other arches run only the SVG-string assertions.
 - The exact engine-independent hex-quantization rule, and whether the golden corpus runs on a second JS engine in CI to prove SVG-string platform-independence.
 
@@ -125,7 +125,7 @@ Greenfield repo — no existing code to extend. Existing artifacts that constrai
 
 ## Output Structure
 
-    glyph/
+    letterface/
       package.json            # exports map (. / ./react / ./cli), peers, bin
       tsconfig.json           # isolatedDeclarations
       tsup.config.ts          # multi-entry ESM+CJS+dts
@@ -143,14 +143,14 @@ Greenfield repo — no existing code to extend. Existing artifacts that constrai
           render.ts           # deterministic static SVG string + canonical frame
           types.ts
         assets/
-          letterforms.ts      # placeholder A-Z glyph paths + eye-anchors
+          letterforms.ts      # placeholder A-Z letterface paths + eye-anchors
           eyes.ts             # placeholder eye shapes
         react/
-          Glyph.tsx           # static, server-safe
-          GlyphProvider.tsx   # app-wide default (mode/shape)
-          AnimatedGlyph.tsx   # "use client" animated layer
+          Letterface.tsx           # static, server-safe
+          LetterfaceProvider.tsx   # app-wide default (mode/shape)
+          AnimatedLetterface.tsx   # "use client" animated layer
           goo.ts              # goo filter + crossfade helpers
-          useGlyphMotion.ts   # reduced-motion + mode resolution
+          useLetterfaceMotion.ts   # reduced-motion + mode resolution
         cli/
           index.ts            # arg parsing, batch, output naming
           raster.ts           # resvg SVG -> PNG
@@ -189,7 +189,7 @@ Greenfield repo — no existing code to extend. Existing artifacts that constrai
         │no
     context solo/list?  ──solo─▶ ANIMATED   ──list─▶ STATIC
         │neither
-    app-wide default (GlyphProvider) ─▶ its mode (default: static)
+    app-wide default (LetterfaceProvider) ─▶ its mode (default: static)
 
 **F2 live-typing state machine (animated only):**
 
@@ -254,7 +254,7 @@ stateDiagram-v2
 - Test: `test/seed.test.ts`, `test/version.test.ts`
 
 **Approach:**
-- Normalize (trim, Unicode NFC, case-fold) → FNV-1a → seed mulberry32 → draw eye lane, then gradient-param lanes in a fixed order. Letter = first Unicode letter of the normalized seed; if there is none, or the first letter has no glyph in the current set (e.g. a non-Latin initial — out of v1 scope per origin), fall back to the deterministic placeholder marker.
+- Normalize (trim, Unicode NFC, case-fold) → FNV-1a → seed mulberry32 → draw eye lane, then gradient-param lanes in a fixed order. Letter = first Unicode letter of the normalized seed; if there is none, or the first letter has no letterface in the current set (e.g. a non-Latin initial — out of v1 scope per origin), fall back to the deterministic placeholder marker.
 - `version.ts` holds `MAPPING_VERSION` and append-only, immutable lookup tables; index functions reduce by the table length *for that version*.
 - Public derivation returns a resolved descriptor (letter, eyeIndex, gradient params, isPlaceholder, version).
 
@@ -320,10 +320,10 @@ stateDiagram-v2
 
 **Test scenarios:**
 - Covers AE2. Happy path: one seed rendered circle vs square → letter + eyes byte-identical; only the mask/visible-gradient differs; nothing clipped in the circle.
-- Edge case: a wide glyph (`W`) and a narrow glyph (`I`) both keep eyes on-anchor and inside the safe zone.
+- Edge case: a wide letterface (`W`) and a narrow letterface (`I`) both keep eyes on-anchor and inside the safe zone.
 - Edge case: safe-zone headroom ≥ configured goo max-blur radius.
 
-**Verification:** All four shapes render the same identity uncllipped; eye-anchor placement holds across glyph widths.
+**Verification:** All four shapes render the same identity uncllipped; eye-anchor placement holds across letterface widths.
 
 ---
 
@@ -359,24 +359,24 @@ stateDiagram-v2
 
 - U6. **React static wrapper + provider**
 
-**Goal:** A server-safe static `<Glyph>` plus an app-wide default provider — the R11 static half and the SSR-correct baseline.
+**Goal:** A server-safe static `<Letterface>` plus an app-wide default provider — the R11 static half and the SSR-correct baseline.
 
 **Requirements:** R8, R9, R11, R14, R21
 
 **Dependencies:** U5
 
 **Files:**
-- Create: `src/react/Glyph.tsx`, `src/react/GlyphProvider.tsx`; update `src/react.ts`
-- Test: `test/react-glyph.test.tsx`
+- Create: `src/react/Letterface.tsx`, `src/react/LetterfaceProvider.tsx`; update `src/react.ts`
+- Test: `test/react-letterface.test.tsx`
 
 **Approach:**
-- `<Glyph seed shape mode label />` renders the core SVG with no hooks/effects — usable in RSC/SSR and string rendering. `useId()` (or provider-supplied prefix) namespaces ids.
-- `<GlyphProvider>` sets an app-wide default (mode + shape) that instances inherit and can override (mode precedence groundwork; animated resolution lands in U8).
+- `<Letterface seed shape mode label />` renders the core SVG with no hooks/effects — usable in RSC/SSR and string rendering. `useId()` (or provider-supplied prefix) namespaces ids.
+- `<LetterfaceProvider>` sets an app-wide default (mode + shape) that instances inherit and can override (mode precedence groundwork; animated resolution lands in U8).
 
 **Test scenarios:**
-- Happy path: `<Glyph seed="john" />` server-renders to the core static SVG (no client directive needed).
+- Happy path: `<Letterface seed="john" />` server-renders to the core static SVG (no client directive needed).
 - Covers AE6. Integration: provider default + a per-instance override → only the overridden instance differs.
-- Edge case: two `<Glyph>` on one page → unique filter/gradient ids (no collision).
+- Edge case: two `<Letterface>` on one page → unique filter/gradient ids (no collision).
 - Edge case: SSR render matches client render (no hydration mismatch, no effects).
 
 **Verification:** Static React avatars render identically on server and client; provider default + override compose correctly.
@@ -416,15 +416,15 @@ stateDiagram-v2
 
 - U8. **Animated component: blink, living gradient, mode resolution**
 
-**Goal:** The opt-in `<AnimatedGlyph>` — ambient animation plus the full mode/precedence/interaction resolution.
+**Goal:** The opt-in `<AnimatedLetterface>` — ambient animation plus the full mode/precedence/interaction resolution.
 
 **Requirements:** R10 (blink + living gradient), R11, R12, R13
 
 **Dependencies:** U6
 
 **Files:**
-- Create: `src/react/AnimatedGlyph.tsx`, `src/react/useGlyphMotion.ts`
-- Test: `test/animated-glyph.test.tsx`
+- Create: `src/react/AnimatedLetterface.tsx`, `src/react/useLetterfaceMotion.ts`
+- Test: `test/animated-letterface.test.tsx`
 
 **Approach:**
 - `"use client"`; CSS/WAAPI blink + gradient drift (no per-frame JS); `motion` lazy-loaded via `LazyMotion` only if richer interactive control is used.
@@ -452,11 +452,11 @@ stateDiagram-v2
 **Dependencies:** U8
 
 **Files:**
-- Create: `src/react/goo.ts`; update `src/react/AnimatedGlyph.tsx`
+- Create: `src/react/goo.ts`; update `src/react/AnimatedLetterface.tsx`
 - Test: `test/goo-morph.test.tsx`
 
 **Approach:**
-- Goo filter (`feGaussianBlur`+`feColorMatrix`, `sRGB` interpolation, wide region, `useId`-namespaced); goo-crossfade outgoing/incoming glyphs by animating child transforms, never the blur params; keep animated primitives < ~6.
+- Goo filter (`feGaussianBlur`+`feColorMatrix`, `sRGB` interpolation, wide region, `useId`-namespaced); goo-crossfade outgoing/incoming letterfaces by animating child transforms, never the blur params; keep animated primitives < ~6.
 - Letter morph fires only on first-initial change; eye-variant change = blink-masked swap; placeholder↔mark handled as morph endpoints.
 - Interruption policy: a new seed cancels the in-flight transition and restarts from the current visual state. Under reduced-motion the component renders the filter-free canonical frame (goo bypassed) so it matches the static/CLI output exactly.
 
@@ -512,7 +512,7 @@ stateDiagram-v2
 - **Interaction graph:** The core static SVG (U5) is the single identity source; React-static (U6), the animated layer (U8/U9), and the CLI (U7) all wrap or rasterize *that same* composition. A change to `compose`/`render` ripples to every surface — the golden corpus (U10) is the tripwire.
 - **Error propagation:** The core never throws for user input — empty/invalid seeds resolve to the deterministic placeholder (R18). The CLI surfaces file/IO errors; the render path itself is total.
 - **State lifecycle risks:** Animated-layer timers/animations must be cleaned up on unmount and on reduced-motion flips (U8) to avoid leaks; the ambient timeline must not desync the canonical frame used by static exports.
-- **API surface parity:** `shape`, `mode`, `label`, and `mapping-version` must mean the same thing across `<Glyph>`, `<AnimatedGlyph>`, and the CLI. Divergence breaks the "same identity everywhere" guarantee.
+- **API surface parity:** `shape`, `mode`, `label`, and `mapping-version` must mean the same thing across `<Letterface>`, `<AnimatedLetterface>`, and the CLI. Divergence breaks the "same identity everywhere" guarantee.
 - **Integration coverage:** SSR/hydration parity (U6), reduced-motion mount + runtime flip (U8), and SVG↔PNG identity (U7/U10) are the cross-layer behaviors unit tests alone won't prove.
 - **Unchanged invariants:** The core stays zero-dependency and framework-free; React and motion never enter the `.` module graph; emitted SVG stays filter-free and font-free on the static path.
 
@@ -538,12 +538,12 @@ stateDiagram-v2
 
 - README: install, the `.` / `./react` / `./cli` surfaces, the static-vs-animated toggle and provider, shape options, the mapping-version guarantee, and canonical-seed guidance (R17).
 - Publish checklist: `publint` + `attw` green, corpus snapshots current, resvg version noted in release notes on any bump.
-- Author handoff: point contributors at `assets/*/README.md` for the glyph/eye/anchor contract.
+- Author handoff: point contributors at `assets/*/README.md` for the letterface/eye/anchor contract.
 
 ---
 
 ## Sources & References
 
-- **Origin document:** [docs/brainstorms/2026-07-14-glyph-avatar-generator-requirements.md](docs/brainstorms/2026-07-14-glyph-avatar-generator-requirements.md)
+- **Origin document:** [docs/brainstorms/2026-07-14-letterface-avatar-generator-requirements.md](docs/brainstorms/2026-07-14-letterface-avatar-generator-requirements.md)
 - Asset contracts: `assets/letterforms/README.md`, `assets/eyes/README.md`, `assets/references/README.md`
 - External: DiceBear (architecture analog), bryc PRNG collection (FNV-1a/mulberry32), Evil Martians OKLCH, APCA readability thresholds, `@resvg/resvg-js`, Motion `LazyMotion`, `publint` / `@arethetypeswrong/cli`, `tsup`. (Full URLs captured in Phase 1 research.)

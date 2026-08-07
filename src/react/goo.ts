@@ -2,14 +2,14 @@
  * Goo filter + morph helpers (U9).
  *
  * The signature letter transition: when the first initial changes, the outgoing
- * and incoming glyphs render together inside a single gooey (metaball) filter and
+ * and incoming letterfaces render together inside a single gooey (metaball) filter and
  * cross-fade by animating their CHILD transforms — never the blur params
  * themselves (which would be expensive and jank on every frame). Classic goo:
  * `feGaussianBlur` → `feColorMatrix` (alpha threshold) → composite the crisp
  * source back on top; `sRGB` interpolation; a wide filter region.
  *
  * The blur is sized so its spread fits the safe-zone headroom reserved in U4
- * (`GOO_HEADROOM`), so a mid-morph glyph never clips in a circle frame (R6). The
+ * (`GOO_HEADROOM`), so a mid-morph letterface never clips in a circle frame (R6). The
  * alpha multiplier stays ≤ 20 for Safari iOS.
  */
 
@@ -31,11 +31,11 @@ export const GOO_MORPH_MS = 440
 export const GOO_SWAP_MS = 380
 
 // Compile-time-ish guard (also asserted in tests): the goo must fit the headroom
-// reserved in geometry so a mid-morph glyph never clips in a circle frame.
+// reserved in geometry so a mid-morph letterface never clips in a circle frame.
 if (GOO_MAX_SPREAD > GOO_HEADROOM + 1e-6) {
   // Not thrown in production paths; surfaces in dev if the constants drift.
   // eslint-disable-next-line no-console
-  if (typeof console !== 'undefined') console.warn('glyphkin: GOO_MAX_SPREAD exceeds GOO_HEADROOM')
+  if (typeof console !== 'undefined') console.warn('letterface: GOO_MAX_SPREAD exceeds GOO_HEADROOM')
 }
 
 /** The goo filter id for a namespace prefix. */

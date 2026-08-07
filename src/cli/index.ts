@@ -1,5 +1,5 @@
 /**
- * Glyph CLI (U7) — a batch pipeline that turns one seed or many into
+ * Letterface CLI (U7) — a batch pipeline that turns one seed or many into
  * deterministic SVG/PNG files for no-JS contexts (F3).
  *
  * The driving use is bulk (a whole guest list), so filenames are derived from a
@@ -12,8 +12,8 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { join } from 'node:path'
-import { renderGlyphSvg } from '../core/render'
-import { deriveGlyph } from '../core/seed'
+import { renderLetterfaceSvg } from '../core/render'
+import { deriveLetterface } from '../core/seed'
 import { isSupportedVersion, MAPPING_VERSION, supportedVersions } from '../core/version'
 import type { MappingVersion, Shape } from '../core/types'
 import { rasterizeToPng } from './raster'
@@ -87,7 +87,7 @@ export function outputHash(seed: string, options: CliOptions): string {
 
 /** Render one seed's canonical SVG at the given options. */
 function svgFor(seed: string, options: CliOptions): string {
-  return renderGlyphSvg({
+  return renderLetterfaceSvg({
     seed,
     shape: options.shape,
     size: options.size,
@@ -113,7 +113,7 @@ export async function generate(seeds: readonly string[], options: CliOptions): P
   const entries: ManifestEntry[] = []
 
   for (const seed of seeds) {
-    const base = `glyphkin-${outputHash(seed, options)}`
+    const base = `letterface-${outputHash(seed, options)}`
     const files: { svg?: string; png?: string } = {}
     const svg = svgFor(seed, options)
 
@@ -150,15 +150,15 @@ export async function generate(seeds: readonly string[], options: CliOptions): P
   return { entries, outDir: options.outDir, manifestPath }
 }
 
-const HELP = `glyphkin — deterministic avatar generator
+const HELP = `letterface — deterministic avatar generator
 
 Usage:
-  glyphkin <seed> [options]            Generate one avatar
-  glyphkin --input seeds.txt [options] Batch (one seed per line)
-  cat seeds.txt | glyphkin [options]   Batch via stdin
+  letterface <seed> [options]            Generate one avatar
+  letterface --input seeds.txt [options] Batch (one seed per line)
+  cat seeds.txt | letterface [options]   Batch via stdin
 
 Options:
-  -o, --out <dir>            Output directory (default: glyphkin-avatars)
+  -o, --out <dir>            Output directory (default: letterface-avatars)
       --shape <shape>        circle | square | squircle | rounded (default: squircle)
       --size <px>            Logical size in px (default: 128)
       --scale <n>            PNG pixel-density multiplier (default: 1)
@@ -257,7 +257,7 @@ export function parseCli(argv: readonly string[], stdin?: () => string): ParsedC
   if (background !== undefined && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(background))
     return fail(`invalid --background "${background}" (expected a hex color like #f0f or #ff00aa, or "transparent")`)
 
-  const outDir = (values.out as string | undefined) ?? 'glyphkin-avatars'
+  const outDir = (values.out as string | undefined) ?? 'letterface-avatars'
 
   let colors: string[] | undefined
   if (values.colors !== undefined) {
@@ -353,22 +353,22 @@ export async function run(
       write(HELP)
       return 0
     case 'version':
-      write(`glyphkin mapping version ${MAPPING_VERSION}\n`)
+      write(`letterface mapping version ${MAPPING_VERSION}\n`)
       return 0
     case 'error':
-      writeErr(`glyphkin: ${parsed.message}\n`)
+      writeErr(`letterface: ${parsed.message}\n`)
       return 1
     case 'generate': {
       try {
         const result = await generate(parsed.seeds, parsed.options)
         write(
-          `glyphkin: wrote ${result.entries.length} avatar(s) to ${result.outDir}` +
+          `letterface: wrote ${result.entries.length} avatar(s) to ${result.outDir}` +
             (result.manifestPath ? ` (manifest: ${result.manifestPath})` : '') +
             '\n',
         )
         return 0
       } catch (err) {
-        writeErr(`glyphkin: ${err instanceof Error ? err.message : String(err)}\n`)
+        writeErr(`letterface: ${err instanceof Error ? err.message : String(err)}\n`)
         return 1
       }
     }

@@ -1,8 +1,8 @@
 /**
- * Glyph CLI library surface — the `./cli` subpath.
+ * Letterface CLI library surface — the `./cli` subpath.
  *
  * Exposes the batch generator as importable functions (for programmatic use).
- * The executable `glyph` bin lives in `./bin` so importing this module never
+ * The executable `letterface` bin lives in `./bin` so importing this module never
  * triggers a generation run.
  */
 

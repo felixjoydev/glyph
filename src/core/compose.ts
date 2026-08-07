@@ -1,5 +1,5 @@
 /**
- * Compositing (U4): assemble a resolved descriptor into a `GlyphScene` — the
+ * Compositing (U4): assemble a resolved descriptor into a `LetterfaceScene` — the
  * fully placed, shape-independent description of one avatar in canonical
  * coordinates. The renderer (U5) turns a scene into an SVG string; the animated
  * layer wraps the same scene.
@@ -8,7 +8,7 @@
  * (which the renderer uses to clip the gradient) varies (R8).
  */
 
-import type { GlyphDescriptor, Shape } from './types'
+import type { LetterfaceDescriptor, Shape } from './types'
 import type { Palette } from './palette'
 import { buildPalette, type ColorOptions, type OutlineTreatment } from './palette'
 import {
@@ -28,7 +28,7 @@ export interface SceneMark {
   readonly path: string
   /** Transform placing the path into the canonical tile. */
   readonly transform: string
-  /** Path fill-rule (glyphs may self-intersect; even-odd is safe for them). */
+  /** Path fill-rule (letterfaces may self-intersect; even-odd is safe for them). */
   readonly fillRule: 'nonzero' | 'evenodd'
 }
 
@@ -40,7 +40,7 @@ export interface SceneEyes {
 }
 
 /** A fully placed, shape-independent avatar composition in canonical coords. */
-export interface GlyphScene {
+export interface LetterfaceScene {
   readonly canonicalSize: number
   readonly shape: Shape
   readonly isPlaceholder: boolean
@@ -64,7 +64,7 @@ export interface ComposeOptions extends ColorOptions {
 const DEFAULT_SHAPE: Shape = 'squircle'
 
 /** Compose a descriptor into a placed, shape-independent scene. */
-export function composeGlyph(descriptor: GlyphDescriptor, options: ComposeOptions = {}): GlyphScene {
+export function composeLetterface(descriptor: LetterfaceDescriptor, options: ComposeOptions = {}): LetterfaceScene {
   const shape = options.shape ?? DEFAULT_SHAPE
   const showInitial = options.showInitial !== false
   const palette = buildPalette(descriptor.gradient, { colors: options.colors, hue: options.hue })

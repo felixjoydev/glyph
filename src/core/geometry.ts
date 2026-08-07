@@ -41,7 +41,7 @@ const LETTER_MAX_H = 28
 const LETTER_CENTER_X = CENTER
 const LETTER_CENTER_Y = 65
 
-// Default eye-anchor geometry (used when a glyph carries no author anchor).
+// Default eye-anchor geometry (used when a letterface carries no author anchor).
 // Eyes enlarged to roughly match the letter's weight; gaps widened for air —
 // both the space above the letter (EYE_GAP) and between the eyes (spacing).
 const EYE_SCALE = 7
@@ -57,7 +57,7 @@ export interface PlacedBox {
   readonly height: number
 }
 
-/** A glyph placement: a transform to apply to the source path + its placed box. */
+/** A letterface placement: a transform to apply to the source path + its placed box. */
 export interface Placement {
   readonly scale: number
   readonly transform: string
@@ -82,7 +82,7 @@ export function safeZone(): { cx: number; cy: number; r: number } {
 }
 
 /**
- * Fit a glyph's source bounding box into the canonical letter box (aspect
+ * Fit a letterface's source bounding box into the canonical letter box (aspect
  * preserved, height-capped for a consistent visual rhythm), returning the
  * transform that places the source path and the resulting placed box.
  */

@@ -10,10 +10,10 @@
  */
 
 import { useSyncExternalStore } from 'react'
-import { useGlyphDefaults, type GlyphMode } from './GlyphProvider'
+import { useLetterfaceDefaults, type LetterfaceMode } from './LetterfaceProvider'
 
 /** Context placement: solo animates (on interaction), list stays static (R13). */
-export type GlyphContextMode = 'solo' | 'list'
+export type LetterfaceContextMode = 'solo' | 'list'
 
 /** The resolved behavior: static, always-on ambient, or interaction-gated. */
 export type EffectiveMotion = 'static' | 'ambient' | 'interactive'
@@ -48,9 +48,9 @@ export function usePrefersReducedMotion(): boolean {
  */
 export function resolveMotion(
   prefersReduced: boolean,
-  mode: GlyphMode | undefined,
-  context: GlyphContextMode | undefined,
-  providerMode: GlyphMode,
+  mode: LetterfaceMode | undefined,
+  context: LetterfaceContextMode | undefined,
+  providerMode: LetterfaceMode,
 ): EffectiveMotion {
   if (prefersReduced) return 'static'
   if (mode === 'static') return 'static'
@@ -61,15 +61,15 @@ export function resolveMotion(
 }
 
 /** The resolved motion for an instance. */
-export interface GlyphMotion {
+export interface LetterfaceMotion {
   readonly effective: EffectiveMotion
   readonly prefersReducedMotion: boolean
 }
 
 /** Resolve an instance's effective motion from its props + the provider default. */
-export function useGlyphMotion(opts: { mode?: GlyphMode; context?: GlyphContextMode }): GlyphMotion {
+export function useLetterfaceMotion(opts: { mode?: LetterfaceMode; context?: LetterfaceContextMode }): LetterfaceMotion {
   const prefersReducedMotion = usePrefersReducedMotion()
-  const defaults = useGlyphDefaults()
+  const defaults = useLetterfaceDefaults()
   return {
     effective: resolveMotion(prefersReducedMotion, opts.mode, opts.context, defaults.mode),
     prefersReducedMotion,

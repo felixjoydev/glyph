@@ -1,7 +1,7 @@
 {
   "note": "Golden determinism corpus. Provisional until final art lands. Regenerate with `npm run corpus:build`.",
   "mappingVersion": 1,
-  "idPrefix": "glyph",
+  "idPrefix": "letterface",
   "size": 128,
   "provisional": true,
   "png": {
@@ -12,97 +12,97 @@
     {
       "seed": "John Smith",
       "shape": "squircle",
-      "svgSha256": "a4ca2b9947de80d3574ef93d7b241afed6f8f40e6a8b7ddc7b74810ce6cd500b",
+      "svgSha256": "1c70f1a60cd4c3da747ce197dd599fc6e87a692df951e609018dfa0e88a64347",
       "pngSha256": "495d77a90f46c5958bd6b69962d8af6050d4d14b9a784bb70ae9467a927a5f27"
     },
     {
       "seed": "John Doe",
       "shape": "circle",
-      "svgSha256": "b5339fd5e47d9d28a321c71a61a531f7b2e07eb75f6d113c266e5657b85b01c5",
+      "svgSha256": "29dd289ad3e2fb7b38d36a24cd0012222d7dbb41406e50b9b2cbac52b9692421",
       "pngSha256": "69dfdbc1812f4c60776befe928a0b3f5b5ae6baadec3074bd3b4d3636fc38eb5"
     },
     {
       "seed": "jane@example.com",
       "shape": "square",
-      "svgSha256": "a0b8cd3d7db06858b9e5736b5ec4610a2e29beba8de0dae2c9aea1f5d3221732",
+      "svgSha256": "b09b5053e7449eb784436222b04b7abfdb906f53dc6ef72297b4f437c5915df6",
       "pngSha256": "5da99a4bd52a401dd69ebb7a6f13581c338416d176ae250eea910c528a3443c1"
     },
     {
       "seed": "550e8400-e29b-41d4-a716-446655440000",
       "shape": "rounded",
-      "svgSha256": "91f28961f518ea06c89604fd75fcc377dc85c35d4fc5e07ff820b8c6653ade6a",
+      "svgSha256": "1b4ae38d4e0eb4ddef98cd0f245cf72184f2638706ed6551f4baa4b6235ee943",
       "pngSha256": "5c6831862892ce406602057f08dc7922fd8fee09d3872870bc1517cc009fc36f"
     },
     {
       "seed": "Zoe",
       "shape": "squircle",
-      "svgSha256": "0ad0396c844460f1c18d7bf412161054e07e50bf748afd4082f39438308ca723",
+      "svgSha256": "d5365c814852ecb5c61cddb6dd12d8a7d51af320a7756ff148ff5e72ad4f383b",
       "pngSha256": "2407245f52144c5092386b12c185b845f756c6f2e737305eab67ca01ba258f6d"
     },
     {
       "seed": "Aaron",
       "shape": "circle",
-      "svgSha256": "19fa709112ee172b0f47fdc0476ebc1f31ede22b5a4141482781506eb7d7a2d0",
+      "svgSha256": "0d52fdbedaf56b91eea08e72def00a82e851b1e5506cb8aa6c48bf72aab42496",
       "pngSha256": "59ec44ad0c131aea7db293ed6de331fb770123d52100fa27d4e78b260351a94a"
     },
     {
       "seed": "Aaliyah",
       "shape": "circle",
-      "svgSha256": "97c508bb5457dffe60b11325cd3f507e6c894b4e1ee991ff89431bdab3d5fb15",
+      "svgSha256": "d7dbf9d0a8389079e4f513af43349d562a292ae35cbc8db74891715617aa7397",
       "pngSha256": "d94831488950041961723960024af7ac6e3ef2183fa4892a3dfaa807d4a217e5"
     },
     {
       "seed": "Wendell",
       "shape": "square",
-      "svgSha256": "649c6d3eca02659287f67bba3d443114361bcf6f402fdef406cb62cd2a9e4130",
+      "svgSha256": "8e6ebaeeaf14dc1a1020146862c7dbf94a82baf309e1f766f12bbbf3a9225d6e",
       "pngSha256": "b784210ff7e1507f670db442fcdb75ebe3614278ed40b3a3fdbbaed8011c0251"
     },
     {
       "seed": "Ángel",
       "shape": "squircle",
-      "svgSha256": "1ba2f9423ed9b5abf6be66b3dd15370696fde5a697a2d487c3a0f7a8d18e671d",
+      "svgSha256": "1382274d3c711645085bd5bc33d598b848847e85e0cf04fc9685d4146ce831e2",
       "pngSha256": "c6f31ab7ca51e589be0a00469db06bff0645d84ebd8affda8a952668f4280dd9"
     },
     {
       "seed": "Éric",
       "shape": "circle",
-      "svgSha256": "d7349fa07c8be5bbe544316f71ff973bc57149c195d0b763a475dd868834dfe7",
+      "svgSha256": "f21589af64f1d004deb09aef431a805cfc334d5feaa2ef65c78d546260a89a28",
       "pngSha256": "8c2ecb967fe3356f6ee2b54be6828c22c8d3a7a4ecbaf17aa18b93efee1e1b4f"
     },
     {
       "seed": "Priya Kumar",
       "shape": "squircle",
-      "svgSha256": "9fd9bf317f81645670d9631cf508069a7a3088751b7d76c7298265650acc4928",
+      "svgSha256": "ca0893885ca4e57d5d36b6c1f306090739cc06f8572f6a046d4c3b7c3323efac",
       "pngSha256": "f2d1903015244eea15fcbef58a0ee5b8a660c576abf5617cca94a690ed1952b2"
     },
     {
       "seed": "",
       "shape": "squircle",
-      "svgSha256": "524b1b49efea9d02f9790c899965c18ee040f6e6b7a3bd1ae8a67c4de43104b6",
+      "svgSha256": "32eda596b3ed96f9cf31cb77218c12a4f649af11caa3861b6467b34a294fefda",
       "pngSha256": "3cbeaa42091ad40d558fb42784fac2a81547b5a21b1aadf13fce01b8f8c47d33"
     },
     {
       "seed": "   ",
       "shape": "circle",
-      "svgSha256": "e0f89e20c3b5141a23ff4d24182c7a334e6347e62b1432a63ddc53f5316441bb",
+      "svgSha256": "c425ae9fc4d54328b828aec48841edba71088192360b7e7aa88c1ac637057389",
       "pngSha256": "a065fa292466d023ec295b83b60a94bf8839019b73df09915b6278d7468d9223"
     },
     {
       "seed": "你好",
       "shape": "squircle",
-      "svgSha256": "524b1b49efea9d02f9790c899965c18ee040f6e6b7a3bd1ae8a67c4de43104b6",
+      "svgSha256": "32eda596b3ed96f9cf31cb77218c12a4f649af11caa3861b6467b34a294fefda",
       "pngSha256": "3cbeaa42091ad40d558fb42784fac2a81547b5a21b1aadf13fce01b8f8c47d33"
     },
     {
       "seed": "123",
       "shape": "square",
-      "svgSha256": "ad81c2c6c7df06cb53c996ddf71d27586e3de00f5aa3620c8dbff68270ca54e8",
+      "svgSha256": "ed9e31cc4d7e060557c1152b568cd332a71803dca0186f7eedcb3c18d1500eb3",
       "pngSha256": "350215817665f4d3ca7f7f27cc04997336e83f6be2a6fe7ce1789ded031175e0"
     },
     {
       "seed": "123a",
       "shape": "rounded",
-      "svgSha256": "39f742bd37ab44a9347725ff776a22ad5cf15dcd7298791d65b8af66c6f8a482",
+      "svgSha256": "024eae9af0f8f0320e4370806924f5c033464199a9711eecc6d703ce3fa5bc6b",
       "pngSha256": "e24c569cc24a70286eef60b7f9a2fda5eabb23f71cf699a1cdd58d07be679902"
     }
   ]

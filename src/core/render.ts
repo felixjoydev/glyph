@@ -14,16 +14,16 @@
  */
 
 import { num } from './format'
-import type { GlyphScene, SceneEyes } from './compose'
-import { composeGlyph } from './compose'
-import { deriveGlyph } from './seed'
+import type { LetterfaceScene, SceneEyes } from './compose'
+import { composeLetterface } from './compose'
+import { deriveLetterface } from './seed'
 import { CANONICAL_SIZE, shapeClip } from './geometry'
 import { renderEyeShape } from '../assets/eyes'
 import { MAPPING_VERSION } from './version'
 import type { MappingVersion, Shape } from './types'
 import type { LinearWash, OutlineTreatment, PaletteStop, RadialFlare } from './palette'
 
-/** Options for rendering a glyph to SVG. */
+/** Options for rendering a letterface to SVG. */
 export interface RenderOptions {
   /** The seed (name / email / id). Empty/invalid → the neutral placeholder. */
   readonly seed: string | null | undefined
@@ -37,7 +37,7 @@ export interface RenderOptions {
    * Namespace for gradient/clip ids (SSR-stable). Defaults to a per-seed hash,
    * so rendering the SAME seed more than once in a single document yields
    * duplicate ids (harmless — the gradients are identical); pass a distinct
-   * `idPrefix` per instance when that matters. The React `<Glyph>` uses `useId`.
+   * `idPrefix` per instance when that matters. The React `<Letterface>` uses `useId`.
    */
   readonly idPrefix?: string
   /** Mapping version to resolve against (default latest). */
@@ -61,8 +61,8 @@ export interface RenderOptions {
   readonly showInitial?: boolean
 }
 
-/** A rendered glyph split for both string and React (SSR-safe) consumption. */
-export interface RenderedGlyph {
+/** A rendered letterface split for both string and React (SSR-safe) consumption. */
+export interface RenderedLetterface {
   /** Root `<svg>` attributes (valid as both serialized SVG and React props). */
   readonly attributes: Readonly<Record<string, string | number>>
   /** The inner markup (defs + body) — an SSR-safe SVG string. */
@@ -84,7 +84,7 @@ function escapeXml(value: string): string {
 /** Sanitize a caller-supplied id prefix to attribute-safe characters. */
 function sanitizeId(prefix: string): string {
   const cleaned = prefix.replace(/[^A-Za-z0-9_-]/g, '-')
-  return cleaned.length > 0 ? cleaned : 'glyph'
+  return cleaned.length > 0 ? cleaned : 'letterface'
 }
 
 function stopMarkup(s: PaletteStop): string {
@@ -139,7 +139,7 @@ const FULL_RECT = `width="${num(CANONICAL_SIZE)}" height="${num(CANONICAL_SIZE)}
  * the static string renderer and the animated React tree (U8), so both stay
  * visually identical. Ids are namespaced by `idPrefix`.
  */
-export interface GlyphSvgPieces {
+export interface LetterfaceSvgPieces {
   readonly attributes: Readonly<Record<string, string | number>>
   readonly clipId: string
   /** `<defs>` inner: clipPath + all gradients. */
@@ -167,10 +167,10 @@ export interface GlyphSvgPieces {
 }
 
 /** Build the shared SVG pieces + root attributes for a composed scene. */
-export function buildGlyphSvgPieces(
-  scene: GlyphScene,
+export function buildLetterfaceSvgPieces(
+  scene: LetterfaceScene,
   opts: { size?: number; label?: string; idPrefix: string; background?: string; flat?: boolean },
-): GlyphSvgPieces {
+): LetterfaceSvgPieces {
   const size = opts.size ?? 128
   const flat = opts.flat === true
   const p = sanitizeId(opts.idPrefix)
@@ -235,10 +235,10 @@ export function buildGlyphSvgPieces(
 
 /** Build the inner markup + root attributes for a composed scene (static frame). */
 export function renderScene(
-  scene: GlyphScene,
+  scene: LetterfaceScene,
   opts: { size?: number; label?: string; idPrefix: string; background?: string; flat?: boolean },
-): RenderedGlyph {
-  const pieces = buildGlyphSvgPieces(scene, opts)
+): RenderedLetterface {
+  const pieces = buildLetterfaceSvgPieces(scene, opts)
   const eyePair =
     eyeGroup(pieces.eyes.variant, pieces.eyes.scale, pieces.eyes.centers[0]) +
     eyeGroup(pieces.eyes.variant, pieces.eyes.scale, pieces.eyes.centers[1])
@@ -261,24 +261,24 @@ function serializeAttributes(attributes: Readonly<Record<string, string | number
     .join(' ')
 }
 
-/** Serialize a rendered glyph into a full `<svg>…</svg>` string. */
-export function serializeGlyph(rendered: RenderedGlyph): string {
+/** Serialize a rendered letterface into a full `<svg>…</svg>` string. */
+export function serializeLetterface(rendered: RenderedLetterface): string {
   return `<svg ${serializeAttributes(rendered.attributes)}>${rendered.markup}</svg>`
 }
 
 /**
- * Resolve a seed and render its canonical static frame to a rendered-glyph
+ * Resolve a seed and render its canonical static frame to a rendered-letterface
  * (attributes + markup). The main entry for the React static wrapper and CLI.
  */
-export function renderGlyph(opts: RenderOptions): RenderedGlyph {
-  const descriptor = deriveGlyph(opts.seed, opts.mappingVersion ?? MAPPING_VERSION)
-  const scene = composeGlyph(descriptor, {
+export function renderLetterface(opts: RenderOptions): RenderedLetterface {
+  const descriptor = deriveLetterface(opts.seed, opts.mappingVersion ?? MAPPING_VERSION)
+  const scene = composeLetterface(descriptor, {
     shape: opts.shape,
     colors: opts.colors,
     hue: opts.hue,
     showInitial: opts.showInitial,
   })
-  const idPrefix = opts.idPrefix ?? `glyph-${descriptor.hash.toString(36)}`
+  const idPrefix = opts.idPrefix ?? `letterface-${descriptor.hash.toString(36)}`
   return renderScene(scene, {
     size: opts.size,
     label: opts.label,
@@ -289,14 +289,14 @@ export function renderGlyph(opts: RenderOptions): RenderedGlyph {
 }
 
 /** Resolve a seed and render its canonical static frame to a full SVG string. */
-export function renderGlyphSvg(opts: RenderOptions): string {
-  return serializeGlyph(renderGlyph(opts))
+export function renderLetterfaceSvg(opts: RenderOptions): string {
+  return serializeLetterface(renderLetterface(opts))
 }
 
 /**
  * Render a seed to a `data:image/svg+xml,…` URI for direct use in `<img src>` or
  * CSS `url()`. UTF-8 percent-encoded (not base64) so it stays small and readable.
  */
-export function glyphDataUri(opts: RenderOptions): string {
-  return `data:image/svg+xml,${encodeURIComponent(renderGlyphSvg(opts))}`
+export function letterfaceDataUri(opts: RenderOptions): string {
+  return `data:image/svg+xml,${encodeURIComponent(renderLetterfaceSvg(opts))}`
 }

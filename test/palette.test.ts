@@ -9,12 +9,12 @@ import {
   WHITE,
 } from '../src/core/oklch'
 import { buildPalette, LEGIBILITY_FLOOR_LC, type Palette } from '../src/core/palette'
-import { deriveGlyph } from '../src/core/seed'
+import { deriveLetterface } from '../src/core/seed'
 import type { GradientParams } from '../src/core/types'
 
 const HEX6 = /^#[0-9a-f]{6}$/
 
-// The mark is a large, bold glyph, so APCA's large/bold floor (~45 Lc) applies,
+// The mark is a large, bold letterface, so APCA's large/bold floor (~45 Lc) applies,
 // not the 60 body-text floor. The dark-tonal palette guarantees ≥ ~56 Lc; guard
 // a touch below that so a regression that washes a mark out still trips.
 const LARGE_MARK_FLOOR_LC = 52
@@ -154,7 +154,7 @@ describe('buildPalette — dark tonal mark legibility', () => {
 describe('buildPalette — legibility holds across real seeds', () => {
   it('every generated color is valid hex and every mark is legible (palette-guaranteed)', () => {
     for (let i = 0; i < 200; i++) {
-      const p = buildPalette(deriveGlyph(`palette-seed-${i}`).gradient)
+      const p = buildPalette(deriveLetterface(`palette-seed-${i}`).gradient)
       for (const s of allStops(p)) expect(s.color, `seed ${i}`).toMatch(HEX6)
       expect(Math.abs(p.markContrastLc), `seed ${i} mark not legible`).toBeGreaterThanOrEqual(LARGE_MARK_FLOOR_LC)
     }

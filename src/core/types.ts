@@ -36,7 +36,7 @@ export interface GradientParams {
  * The fully resolved, deterministic identity for a seed — the single source the
  * palette, geometry, and renderer all consume. Pure data; safe to serialize.
  */
-export interface GlyphDescriptor {
+export interface LetterfaceDescriptor {
   /** Mapping version this descriptor was resolved against. */
   readonly version: MappingVersion
   /** True when the seed had no usable Latin initial (empty/whitespace/letterless/non-Latin). */

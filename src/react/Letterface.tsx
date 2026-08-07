@@ -1,27 +1,27 @@
 'use client'
 
 /**
- * `<Glyph>` (U6) — the static avatar component.
+ * `<Letterface>` (U6) — the static avatar component.
  *
- * Part of the `./react` client boundary (the sibling `<GlyphProvider>` is a React
+ * Part of the `./react` client boundary (the sibling `<LetterfaceProvider>` is a React
  * context). It renders an **inert** SVG: no `useState`/`useEffect`, no runtime
  * behavior after paint — just markup. It builds that SVG from the core
- * `renderGlyph()`, the same source the CLI rasterizes, so the identity is
+ * `renderLetterface()`, the same source the CLI rasterizes, so the identity is
  * byte-for-byte the same everywhere (only the outer `<svg>` attributes are
  * React's). `useId()` namespaces gradient/clip ids (SSR-stable, per-instance
  * unique); `useContext` inherits the provider's default shape.
  *
  * For zero client JS — dense server-rendered lists, emails, RSC — use the core
- * `renderGlyphSvg()` string directly instead of this component.
+ * `renderLetterfaceSvg()` string directly instead of this component.
  */
 
 import { useId, type CSSProperties, type ReactNode } from 'react'
-import { renderGlyph } from '../core/render'
+import { renderLetterface } from '../core/render'
 import type { MappingVersion, Shape } from '../core/types'
-import { useGlyphDefaults } from './GlyphProvider'
+import { useLetterfaceDefaults } from './LetterfaceProvider'
 
-/** Props for {@link Glyph}. */
-export interface GlyphProps {
+/** Props for {@link Letterface}. */
+export interface LetterfaceProps {
   /** The seed (name / email / id). Empty/invalid → the neutral placeholder. */
   readonly seed: string | null | undefined
   /** Frame shape. Overrides the provider default; falls back to squircle. */
@@ -48,8 +48,8 @@ export interface GlyphProps {
   readonly style?: CSSProperties
 }
 
-/** A deterministic, static Glyph avatar. Inert after paint (no runtime JS). */
-export function Glyph({
+/** A deterministic, static Letterface avatar. Inert after paint (no runtime JS). */
+export function Letterface({
   seed,
   shape,
   size,
@@ -63,10 +63,10 @@ export function Glyph({
   idPrefix,
   className,
   style,
-}: GlyphProps): ReactNode {
-  const defaults = useGlyphDefaults()
+}: LetterfaceProps): ReactNode {
+  const defaults = useLetterfaceDefaults()
   const autoId = useId()
-  const { attributes, markup } = renderGlyph({
+  const { attributes, markup } = renderLetterface({
     seed,
     shape: shape ?? defaults.shape,
     size,

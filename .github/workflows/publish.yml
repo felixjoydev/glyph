@@ -1,6 +1,6 @@
 name: Publish
 
-# Auto-publish glyphkin to npm when a version tag (vX.Y.Z) is pushed.
+# Auto-publish letterface to npm when a version tag (vX.Y.Z) is pushed.
 # Release flow:  npm version patch|minor|major  →  git push --follow-tags
 #
 # Auth: the repo secret NPM_TOKEN holds an npm token with "Bypass 2FA" enabled

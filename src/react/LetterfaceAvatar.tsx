@@ -1,19 +1,19 @@
 'use client'
 
 /**
- * `<GlyphAvatar>` — the common "show the user's photo, else a generated avatar"
+ * `<LetterfaceAvatar>` — the common "show the user's photo, else a generated avatar"
  * pattern in one component. Renders the `src` image when it loads and
- * automatically falls back to the deterministic `<Glyph>` for `name` when `src`
- * is missing or fails to load. All the normal Glyph props (shape, size, colors,
+ * automatically falls back to the deterministic `<Letterface>` for `name` when `src`
+ * is missing or fails to load. All the normal Letterface props (shape, size, colors,
  * flat, …) are forwarded to the fallback.
  */
 
 import { useState, type ReactNode } from 'react'
-import { Glyph, type GlyphProps } from './Glyph'
+import { Letterface, type LetterfaceProps } from './Letterface'
 import type { Shape } from '../core/types'
 
-/** Props for {@link GlyphAvatar}. */
-export interface GlyphAvatarProps extends Omit<GlyphProps, 'seed'> {
+/** Props for {@link LetterfaceAvatar}. */
+export interface LetterfaceAvatarProps extends Omit<LetterfaceProps, 'seed'> {
   /** Image URL (e.g. an uploaded photo). Falls back to the generated avatar if absent/broken. */
   readonly src?: string | null
   /** Seed for the generated fallback (name / email / id); also the default alt text. */
@@ -30,14 +30,14 @@ const SHAPE_RADIUS: Record<Shape, string> = {
   square: '0',
 }
 
-/** An avatar that shows `src`, falling back to a generated Glyph for `name`. */
-export function GlyphAvatar({ src, name, alt, ...glyphProps }: GlyphAvatarProps): ReactNode {
+/** An avatar that shows `src`, falling back to a generated Letterface for `name`. */
+export function LetterfaceAvatar({ src, name, alt, ...letterfaceProps }: LetterfaceAvatarProps): ReactNode {
   const [failed, setFailed] = useState(false)
-  const size = glyphProps.size ?? 128
-  const label = alt ?? glyphProps.label ?? name ?? undefined
+  const size = letterfaceProps.size ?? 128
+  const label = alt ?? letterfaceProps.label ?? name ?? undefined
 
   if (src && !failed) {
-    const shape = glyphProps.shape ?? 'squircle'
+    const shape = letterfaceProps.shape ?? 'squircle'
     return (
       <img
         src={src}
@@ -45,18 +45,18 @@ export function GlyphAvatar({ src, name, alt, ...glyphProps }: GlyphAvatarProps)
         width={size}
         height={size}
         onError={() => setFailed(true)}
-        className={glyphProps.className}
+        className={letterfaceProps.className}
         style={{
           width: size,
           height: size,
           objectFit: 'cover',
           borderRadius: SHAPE_RADIUS[shape],
           display: 'block',
-          ...glyphProps.style,
+          ...letterfaceProps.style,
         }}
       />
     )
   }
 
-  return <Glyph seed={name} {...glyphProps} label={label} />
+  return <Letterface seed={name} {...letterfaceProps} label={label} />
 }

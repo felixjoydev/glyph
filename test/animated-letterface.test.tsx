@@ -2,10 +2,10 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, cleanup, act } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { AnimatedGlyph } from '../src/react/AnimatedGlyph'
-import { GlyphProvider } from '../src/react/GlyphProvider'
-import { resolveMotion } from '../src/react/useGlyphMotion'
-import { renderGlyph } from '../src/core/render'
+import { AnimatedLetterface } from '../src/react/AnimatedLetterface'
+import { LetterfaceProvider } from '../src/react/LetterfaceProvider'
+import { resolveMotion } from '../src/react/useLetterfaceMotion'
+import { renderLetterface } from '../src/core/render'
 
 /** A controllable matchMedia mock for the reduced-motion query. */
 function mockReducedMotion(initial: boolean) {
@@ -54,16 +54,16 @@ describe('resolveMotion — precedence (pure, R11/R12/R13)', () => {
   })
 })
 
-describe('<AnimatedGlyph> — reduced-motion → static frame (AE5, R12)', () => {
+describe('<AnimatedLetterface> — reduced-motion → static frame (AE5, R12)', () => {
   it('renders the exact canonical static frame under reduced-motion', () => {
     mockReducedMotion(true)
-    const { container } = render(<AnimatedGlyph seed="john" mode="animated" idPrefix="t" />)
+    const { container } = render(<AnimatedLetterface seed="john" mode="animated" idPrefix="t" />)
     const svg = container.querySelector('svg')!
     // No animation machinery
     expect(container.querySelector('style')).toBeNull()
-    expect(container.querySelector('.glyph-flare')).toBeNull()
+    expect(container.querySelector('.letterface-flare')).toBeNull()
     // Byte-identical to the core static frame
-    const core = renderGlyph({ seed: 'john', idPrefix: 't' })
+    const core = renderLetterface({ seed: 'john', idPrefix: 't' })
     const norm = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     norm.innerHTML = core.markup
     expect(svg.innerHTML).toBe(norm.innerHTML)
@@ -71,28 +71,28 @@ describe('<AnimatedGlyph> — reduced-motion → static frame (AE5, R12)', () =>
 
   it('SSR renders static first (server snapshot = reduced), avoiding a motion flash', () => {
     // No matchMedia on the server → getServerSnapshot() = reduced = static.
-    const ssr = renderToStaticMarkup(<AnimatedGlyph seed="john" mode="animated" idPrefix="t" />)
-    expect(ssr).not.toContain('glyph-flare')
+    const ssr = renderToStaticMarkup(<AnimatedLetterface seed="john" mode="animated" idPrefix="t" />)
+    expect(ssr).not.toContain('letterface-flare')
     expect(ssr).not.toContain('<style')
-    expect(ssr).toContain(renderGlyph({ seed: 'john', idPrefix: 't' }).markup)
+    expect(ssr).toContain(renderLetterface({ seed: 'john', idPrefix: 't' }).markup)
   })
 })
 
-describe('<AnimatedGlyph> — animated tree (R10)', () => {
+describe('<AnimatedLetterface> — animated tree (R10)', () => {
   beforeEach(() => mockReducedMotion(false))
 
   it('renders blink + living-gradient hooks and an inline stylesheet', () => {
-    const { container } = render(<AnimatedGlyph seed="john" mode="animated" idPrefix="t" />)
+    const { container } = render(<AnimatedLetterface seed="john" mode="animated" idPrefix="t" />)
     const svg = container.querySelector('svg')!
-    expect(svg.classList.contains('glyph--ambient')).toBe(true)
-    expect(container.querySelector('style')?.textContent).toContain('@keyframes glyph-blink')
-    expect(container.querySelector('.glyph-flare')).not.toBeNull()
-    expect(container.querySelectorAll('.glyph-eye')).toHaveLength(2)
+    expect(svg.classList.contains('letterface--ambient')).toBe(true)
+    expect(container.querySelector('style')?.textContent).toContain('@keyframes letterface-blink')
+    expect(container.querySelector('.letterface-flare')).not.toBeNull()
+    expect(container.querySelectorAll('.letterface-eye')).toHaveLength(2)
   })
 
   it('the animated tree keeps the same identity (mark path + gradients) as static', () => {
-    const { container } = render(<AnimatedGlyph seed="Priya" mode="animated" idPrefix="p" />)
-    const core = renderGlyph({ seed: 'Priya', idPrefix: 'p' })
+    const { container } = render(<AnimatedLetterface seed="Priya" mode="animated" idPrefix="p" />)
+    const core = renderLetterface({ seed: 'Priya', idPrefix: 'p' })
     // same clip id, same letter path present
     expect(container.querySelector('#p-clip')).not.toBeNull()
     const markPath = /d="(M[^"]+Z)"/.exec(core.markup)![1]
@@ -100,28 +100,28 @@ describe('<AnimatedGlyph> — animated tree (R10)', () => {
   })
 })
 
-describe('<AnimatedGlyph> — mode precedence integration (AE6)', () => {
+describe('<AnimatedLetterface> — mode precedence integration (AE6)', () => {
   beforeEach(() => mockReducedMotion(false))
 
   it('provider animated + instance list → static; instance animated override → animated', () => {
     const { container } = render(
-      <GlyphProvider mode="animated">
-        <AnimatedGlyph seed="a" context="list" idPrefix="l" />
-        <AnimatedGlyph seed="a" mode="animated" idPrefix="m" />
-      </GlyphProvider>,
+      <LetterfaceProvider mode="animated">
+        <AnimatedLetterface seed="a" context="list" idPrefix="l" />
+        <AnimatedLetterface seed="a" mode="animated" idPrefix="m" />
+      </LetterfaceProvider>,
     )
     const svgs = [...container.querySelectorAll('svg')]
     // list instance is static (no flare group); animated instance has one
     const listSvg = svgs.find((s) => s.querySelector('#l-clip'))!
     const animSvg = svgs.find((s) => s.querySelector('#m-clip'))!
-    expect(listSvg.querySelector('.glyph-flare')).toBeNull()
-    expect(animSvg.querySelector('.glyph-flare')).not.toBeNull()
+    expect(listSvg.querySelector('.letterface-flare')).toBeNull()
+    expect(animSvg.querySelector('.letterface-flare')).not.toBeNull()
   })
 
   it('solo context → interactive tree that is keyboard/touch focusable', () => {
-    const { container } = render(<AnimatedGlyph seed="a" context="solo" idPrefix="s" />)
+    const { container } = render(<AnimatedLetterface seed="a" context="solo" idPrefix="s" />)
     const svg = container.querySelector('svg')!
-    expect(svg.classList.contains('glyph--interactive')).toBe(true)
+    expect(svg.classList.contains('letterface--interactive')).toBe(true)
     expect(svg.getAttribute('tabindex')).toBe('0')
     // interaction triggers exist in the stylesheet (hover + focus + active)
     const css = container.querySelector('style')!.textContent!
@@ -131,18 +131,18 @@ describe('<AnimatedGlyph> — mode precedence integration (AE6)', () => {
   })
 })
 
-describe('<AnimatedGlyph> — runtime reduced-motion flip (R12)', () => {
+describe('<AnimatedLetterface> — runtime reduced-motion flip (R12)', () => {
   it('settles an animating avatar to the static frame when reduced-motion turns on', () => {
     const rm = mockReducedMotion(false)
-    const { container } = render(<AnimatedGlyph seed="john" mode="animated" idPrefix="t" />)
-    expect(container.querySelector('.glyph-flare')).not.toBeNull() // animating
+    const { container } = render(<AnimatedLetterface seed="john" mode="animated" idPrefix="t" />)
+    expect(container.querySelector('.letterface-flare')).not.toBeNull() // animating
 
     rm.set(true) // user enables reduce-motion at runtime
 
-    expect(container.querySelector('.glyph-flare')).toBeNull() // settled to static
+    expect(container.querySelector('.letterface-flare')).toBeNull() // settled to static
     expect(container.querySelector('style')).toBeNull()
     const svg = container.querySelector('svg')!
-    const core = renderGlyph({ seed: 'john', idPrefix: 't' })
+    const core = renderLetterface({ seed: 'john', idPrefix: 't' })
     const norm = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     norm.innerHTML = core.markup
     expect(svg.innerHTML).toBe(norm.innerHTML)

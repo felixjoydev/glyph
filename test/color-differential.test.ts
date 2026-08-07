@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { formatHex, clampChroma } from 'culori'
 import { oklchToHex } from '../src/core/oklch'
 import { buildPalette } from '../src/core/palette'
-import { deriveGlyph } from '../src/core/seed'
+import { deriveLetterface } from '../src/core/seed'
 
 /**
  * Differential test (U10): the core's inlined OKLCH→hex math must agree with
@@ -52,7 +52,7 @@ describe('inlined OKLCH→hex agrees with culori', () => {
 
   it('every generated palette color agrees with culori (≤1 channel)', () => {
     for (let i = 0; i < 120; i++) {
-      const palette = buildPalette(deriveGlyph(`color-diff-${i}`).gradient)
+      const palette = buildPalette(deriveLetterface(`color-diff-${i}`).gradient)
       const colors = [
         palette.backdrop,
         ...palette.wash.stops.map((s) => s.color),

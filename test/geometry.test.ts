@@ -9,8 +9,8 @@ import {
   eyeCenters,
   shapeClip,
 } from '../src/core/geometry'
-import { composeGlyph } from '../src/core/compose'
-import { deriveGlyph } from '../src/core/seed'
+import { composeLetterface } from '../src/core/compose'
+import { deriveLetterface } from '../src/core/seed'
 import { renderEyeShape, EYE_SHAPES } from '../src/assets/eyes'
 import { LETTERFORMS, LETTERFORM_KEYS } from '../src/assets/letterforms'
 import { eyeVariants, MAPPING_VERSION } from '../src/core/version'
@@ -53,7 +53,7 @@ describe('asset set integrity (U4)', () => {
 })
 
 describe('letter placement (R6, R8)', () => {
-  it('places every glyph inside the content circle (goo headroom preserved)', () => {
+  it('places every letterface inside the content circle (goo headroom preserved)', () => {
     for (const key of LETTERFORM_KEYS) {
       const placement = placeLetter(LETTERFORMS[key]!.bbox)
       const r = boxMaxRadius(placement.bounds)
@@ -61,7 +61,7 @@ describe('letter placement (R6, R8)', () => {
     }
   })
 
-  it('keeps a wide glyph (w) and a narrow glyph (i) both on-anchor and in the safe zone', () => {
+  it('keeps a wide letterface (w) and a narrow letterface (i) both on-anchor and in the safe zone', () => {
     for (const key of ['w', 'i']) {
       const placement = placeLetter(LETTERFORMS[key]!.bbox)
       const anchor = resolveEyeAnchor(placement.bounds)
@@ -87,7 +87,7 @@ describe('whole-scene containment across all seeds', () => {
   it('mark + eyes stay inside the safe zone for every letter and the placeholder', () => {
     const seeds = [...LETTERFORM_KEYS.map((k) => `${k}bcdef`), '', '123']
     for (const seed of seeds) {
-      const scene = composeGlyph(deriveGlyph(seed))
+      const scene = composeLetterface(deriveLetterface(seed))
       // eyes
       const eyeR = scene.eyes.scale * 1.25
       for (const c of scene.eyes.centers) {
@@ -102,8 +102,8 @@ describe('whole-scene containment across all seeds', () => {
 
 describe('shape independence (AE2)', () => {
   it('circle vs square: identical mark, eyes, and palette — only the shape differs', () => {
-    const circle = composeGlyph(deriveGlyph('Jordan'), { shape: 'circle' })
-    const square = composeGlyph(deriveGlyph('Jordan'), { shape: 'square' })
+    const circle = composeLetterface(deriveLetterface('Jordan'), { shape: 'circle' })
+    const square = composeLetterface(deriveLetterface('Jordan'), { shape: 'square' })
     expect(circle.mark).toEqual(square.mark)
     expect(circle.eyes).toEqual(square.eyes)
     expect(circle.palette).toEqual(square.palette)
@@ -122,13 +122,13 @@ describe('shape independence (AE2)', () => {
   })
 
   it('defaults to squircle when no shape is given', () => {
-    expect(composeGlyph(deriveGlyph('x')).shape).toBe('squircle')
+    expect(composeLetterface(deriveLetterface('x')).shape).toBe('squircle')
   })
 })
 
 describe('placeholder composition (R18)', () => {
   it('composes a placeholder with a mark, eyes, and palette (no letter path)', () => {
-    const scene = composeGlyph(deriveGlyph(''))
+    const scene = composeLetterface(deriveLetterface(''))
     expect(scene.isPlaceholder).toBe(true)
     expect(scene.mark.path).toContain('A') // the unit-circle placeholder token
     expect(scene.eyes.centers).toHaveLength(2)

@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * App-wide Glyph defaults (U6): a context that supplies a default `shape` and
+ * App-wide Letterface defaults (U6): a context that supplies a default `shape` and
  * `mode`, which individual instances inherit and can override. Nested providers
  * merge with their parent.
  *
@@ -14,28 +14,28 @@ import { createContext, useContext, useMemo, type Context, type ReactNode } from
 import type { Shape } from '../core/types'
 
 /** Whether an avatar renders static or animated. */
-export type GlyphMode = 'static' | 'animated'
+export type LetterfaceMode = 'static' | 'animated'
 
 /** The app-wide defaults an instance inherits. */
-export interface GlyphDefaults {
+export interface LetterfaceDefaults {
   readonly shape: Shape
-  readonly mode: GlyphMode
+  readonly mode: LetterfaceMode
   /** App-wide brand palette (site-wide theming); instances can still override. */
   readonly colors?: readonly string[]
   /** App-wide brand hue lock (0..360). Overrides `colors`. */
   readonly hue?: number
 }
 
-const DEFAULTS: GlyphDefaults = { shape: 'squircle', mode: 'static' }
+const DEFAULTS: LetterfaceDefaults = { shape: 'squircle', mode: 'static' }
 
-const GlyphContext: Context<GlyphDefaults> = createContext<GlyphDefaults>(DEFAULTS)
+const LetterfaceContext: Context<LetterfaceDefaults> = createContext<LetterfaceDefaults>(DEFAULTS)
 
-/** Props for {@link GlyphProvider}. */
-export interface GlyphProviderProps {
-  /** Default frame shape for descendant glyphs. */
+/** Props for {@link LetterfaceProvider}. */
+export interface LetterfaceProviderProps {
+  /** Default frame shape for descendant letterfaces. */
   readonly shape?: Shape
-  /** Default render mode for descendant glyphs (consumed by the animated layer). */
-  readonly mode?: GlyphMode
+  /** Default render mode for descendant letterfaces (consumed by the animated layer). */
+  readonly mode?: LetterfaceMode
   /** App-wide brand palette applied to every descendant avatar (site-wide theming). */
   readonly colors?: readonly string[]
   /** App-wide brand hue lock (0..360) for every descendant. Overrides `colors`. */
@@ -43,10 +43,10 @@ export interface GlyphProviderProps {
   readonly children?: ReactNode
 }
 
-/** Provide app-wide Glyph defaults to a subtree; merges with any parent provider. */
-export function GlyphProvider({ shape, mode, colors, hue, children }: GlyphProviderProps): ReactNode {
-  const parent = useContext(GlyphContext)
-  const value = useMemo<GlyphDefaults>(
+/** Provide app-wide Letterface defaults to a subtree; merges with any parent provider. */
+export function LetterfaceProvider({ shape, mode, colors, hue, children }: LetterfaceProviderProps): ReactNode {
+  const parent = useContext(LetterfaceContext)
+  const value = useMemo<LetterfaceDefaults>(
     () => ({
       shape: shape ?? parent.shape,
       mode: mode ?? parent.mode,
@@ -55,12 +55,12 @@ export function GlyphProvider({ shape, mode, colors, hue, children }: GlyphProvi
     }),
     [shape, mode, colors, hue, parent.shape, parent.mode, parent.colors, parent.hue],
   )
-  return <GlyphContext.Provider value={value}>{children}</GlyphContext.Provider>
+  return <LetterfaceContext.Provider value={value}>{children}</LetterfaceContext.Provider>
 }
 
-/** Read the effective app-wide Glyph defaults (falls back to built-in defaults). */
-export function useGlyphDefaults(): GlyphDefaults {
-  return useContext(GlyphContext)
+/** Read the effective app-wide Letterface defaults (falls back to built-in defaults). */
+export function useLetterfaceDefaults(): LetterfaceDefaults {
+  return useContext(LetterfaceContext)
 }
 
-export { DEFAULTS as GLYPH_DEFAULTS }
+export { DEFAULTS as LETTERFACE_DEFAULTS }

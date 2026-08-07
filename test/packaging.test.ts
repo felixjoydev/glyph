@@ -66,8 +66,8 @@ describe('package.json exports contract (U1)', () => {
     }
   })
 
-  it('declares the glyphkin bin pointing at the executable ESM output', () => {
-    expect(pkg.bin.glyphkin).toBe('./dist/bin.js')
+  it('declares the letterface bin pointing at the executable ESM output', () => {
+    expect(pkg.bin.letterface).toBe('./dist/bin.js')
   })
 
   it('keeps React an optional peer and resvg an optional dependency', () => {

@@ -11,34 +11,34 @@
  */
 
 /** Global class names used by the animated SVG tree. */
-export const GLYPH_CLASS = {
-  root: 'glyph-root',
-  ambient: 'glyph--ambient',
-  interactive: 'glyph--interactive',
-  eye: 'glyph-eye',
-  flare: 'glyph-flare',
-  morphIn: 'glyph-morph-in',
-  morphOut: 'glyph-morph-out',
-  eyeSwap: 'glyph-eye-swap',
+export const LETTERFACE_CLASS = {
+  root: 'letterface-root',
+  ambient: 'letterface--ambient',
+  interactive: 'letterface--interactive',
+  eye: 'letterface-eye',
+  flare: 'letterface-flare',
+  morphIn: 'letterface-morph-in',
+  morphOut: 'letterface-morph-out',
+  eyeSwap: 'letterface-eye-swap',
 } as const
 
 /** The self-contained stylesheet injected into each animated `<svg>`. */
-export const GLYPH_MOTION_CSS: string = `
-.glyph-root{overflow:visible}
-.glyph-eye{transform-box:fill-box;transform-origin:center}
-.glyph-flare{transform-box:fill-box;transform-origin:center;will-change:transform}
-@keyframes glyph-blink{0%,5%,14%,100%{transform:scaleY(1)}9.5%{transform:scaleY(.08)}}
-@keyframes glyph-drift{0%,100%{transform:scale(1) translate(0px,0px)}50%{transform:scale(1.05) translate(1.2px,-1px)}}
-.glyph--ambient .glyph-eye{animation:glyph-blink 2.3s ease-in-out infinite}
-.glyph--ambient .glyph-flare{animation:glyph-drift 8.5s ease-in-out infinite}
-.glyph--interactive:hover .glyph-eye,.glyph--interactive:focus .glyph-eye,.glyph--interactive:focus-within .glyph-eye,.glyph--interactive:active .glyph-eye{animation:glyph-blink 2.3s ease-in-out infinite}
-.glyph--interactive:hover .glyph-flare,.glyph--interactive:focus .glyph-flare,.glyph--interactive:focus-within .glyph-flare,.glyph--interactive:active .glyph-flare{animation:glyph-drift 6.5s ease-in-out infinite}
-.glyph-morph-in,.glyph-morph-out,.glyph-eye-swap{transform-box:fill-box;transform-origin:center}
-@keyframes glyph-morph-in{0%{transform:scale(0)}100%{transform:scale(1)}}
-@keyframes glyph-morph-out{0%{transform:scale(1)}100%{transform:scale(0)}}
-@keyframes glyph-eye-swap{0%{transform:scaleY(1)}42%{transform:scaleY(.06)}58%{transform:scaleY(.06)}100%{transform:scaleY(1)}}
-.glyph-morph-in{animation:glyph-morph-in var(--glyph-morph,440ms) ease-out both}
-.glyph-morph-out{animation:glyph-morph-out var(--glyph-morph,440ms) ease-in both}
-.glyph-eye-swap{animation:glyph-eye-swap var(--glyph-swap,380ms) ease-in-out both}
-@media (prefers-reduced-motion:reduce){.glyph-eye,.glyph-flare,.glyph-morph-in,.glyph-morph-out,.glyph-eye-swap{animation:none !important}}
+export const LETTERFACE_MOTION_CSS: string = `
+.letterface-root{overflow:visible}
+.letterface-eye{transform-box:fill-box;transform-origin:center}
+.letterface-flare{transform-box:fill-box;transform-origin:center;will-change:transform}
+@keyframes letterface-blink{0%,5%,14%,100%{transform:scaleY(1)}9.5%{transform:scaleY(.08)}}
+@keyframes letterface-drift{0%,100%{transform:scale(1) translate(0px,0px)}50%{transform:scale(1.05) translate(1.2px,-1px)}}
+.letterface--ambient .letterface-eye{animation:letterface-blink 2.3s ease-in-out infinite}
+.letterface--ambient .letterface-flare{animation:letterface-drift 8.5s ease-in-out infinite}
+.letterface--interactive:hover .letterface-eye,.letterface--interactive:focus .letterface-eye,.letterface--interactive:focus-within .letterface-eye,.letterface--interactive:active .letterface-eye{animation:letterface-blink 2.3s ease-in-out infinite}
+.letterface--interactive:hover .letterface-flare,.letterface--interactive:focus .letterface-flare,.letterface--interactive:focus-within .letterface-flare,.letterface--interactive:active .letterface-flare{animation:letterface-drift 6.5s ease-in-out infinite}
+.letterface-morph-in,.letterface-morph-out,.letterface-eye-swap{transform-box:fill-box;transform-origin:center}
+@keyframes letterface-morph-in{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes letterface-morph-out{0%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes letterface-eye-swap{0%{transform:scaleY(1)}42%{transform:scaleY(.06)}58%{transform:scaleY(.06)}100%{transform:scaleY(1)}}
+.letterface-morph-in{animation:letterface-morph-in var(--letterface-morph,440ms) ease-out both}
+.letterface-morph-out{animation:letterface-morph-out var(--letterface-morph,440ms) ease-in both}
+.letterface-eye-swap{animation:letterface-eye-swap var(--letterface-swap,380ms) ease-in-out both}
+@media (prefers-reduced-motion:reduce){.letterface-eye,.letterface-flare,.letterface-morph-in,.letterface-morph-out,.letterface-eye-swap{animation:none !important}}
 `.trim()

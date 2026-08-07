@@ -1,5 +1,5 @@
 /**
- * Deterministic identity engine (U2) — the heart of Glyph's determinism.
+ * Deterministic identity engine (U2) — the heart of Letterface's determinism.
  *
  * Pipeline: normalize (trim → NFC → case-fold) → FNV-1a hash → mulberry32 PRNG
  * → draw the eye lane, then the gradient lanes, in a fixed order. The letter is
@@ -8,7 +8,7 @@
  * zero dependencies / no native module.
  */
 
-import type { GlyphDescriptor, GradientParams, MappingVersion } from './types'
+import type { LetterfaceDescriptor, GradientParams, MappingVersion } from './types'
 import { MAPPING_VERSION, getVersionTable, type VersionTable } from './version'
 
 const encoder = new TextEncoder()
@@ -16,7 +16,12 @@ const encoder = new TextEncoder()
 /**
  * A reserved seed for the neutral placeholder. Null-delimited so no ordinary
  * normalized seed collides with it; gives the placeholder a real-looking but
- * frozen eye + gradient (AE7: fixed glyph, gradient, eyes).
+ * frozen eye + gradient (AE7: fixed letterface, gradient, eyes).
+ *
+ * The opaque token keeps its legacy bytes on purpose: it is an internal hash
+ * input that never surfaces to callers, and its exact value freezes the neutral
+ * placeholder's identity. Renaming it would silently repaint the placeholder for
+ * every letterless/non-Latin seed, so the rebrand leaves this sentinel fixed.
  */
 const PLACEHOLDER_SEED = '\u0000glyph\u0000placeholder\u0000'
 
@@ -135,7 +140,7 @@ function drawLanes(
  * pinned to the first, friendliest resting shape so a nameless record reads as a
  * calm neutral face rather than a hash-picked expression.
  */
-function placeholderDescriptor(version: MappingVersion): GlyphDescriptor {
+function placeholderDescriptor(version: MappingVersion): LetterfaceDescriptor {
   const table = getVersionTable(version)
   const { hash, gradient } = drawLanes(PLACEHOLDER_SEED, table)
   const eyeIndex = 0
@@ -150,10 +155,10 @@ function placeholderDescriptor(version: MappingVersion): GlyphDescriptor {
  * non-Latin seeds resolve to the fixed placeholder rather than throwing (R18).
  * An unknown `version` is a programmer error and does throw.
  */
-export function deriveGlyph(
+export function deriveLetterface(
   seed: string | null | undefined,
   version: MappingVersion = MAPPING_VERSION,
-): GlyphDescriptor {
+): LetterfaceDescriptor {
   const table = getVersionTable(version) // throws early on an unknown version
   const normalized = normalizeSeed(seed)
   if (normalized === '') return placeholderDescriptor(version)

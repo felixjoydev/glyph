@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { renderGlyphSvg } from '../src/core/render'
+import { renderLetterfaceSvg } from '../src/core/render'
 import type { Shape } from '../src/core/types'
 
 interface CorpusEntry {
@@ -28,7 +28,7 @@ function sha256(data: string | Uint8Array): string {
 }
 
 function svgFor(entry: CorpusEntry): string {
-  return renderGlyphSvg({ seed: entry.seed, shape: entry.shape, size: corpus.size, idPrefix: corpus.idPrefix })
+  return renderLetterfaceSvg({ seed: entry.seed, shape: entry.shape, size: corpus.size, idPrefix: corpus.idPrefix })
 }
 
 const label = (e: CorpusEntry): string => `${JSON.stringify(e.seed)} [${e.shape}]`
